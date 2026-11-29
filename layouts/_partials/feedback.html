@@ -1,16 +1,16 @@
-{{ $yesTitle := printf "Feedback (Yes): %s" .Title | urlquery }}
-{{ $noTitle := printf "Feedback (No): %s" .Title | urlquery }}
-{{ $yesBody := printf "Rating: Yes\nPage: %s\n\n" .Title | urlquery }}
-{{ $noBody := printf "Rating: No\nPage: %s\n\n" .Title | urlquery }}
+{{ $yesTitle := printf "Feedback (Yes): %s" .Title }}
+{{ $noTitle := printf "Feedback (No): %s" .Title }}
+{{ $yesBody := printf "Rating: Yes\nPage: %s\nTitle: %s\n\n" .Permalink .Title }}
+{{ $noBody := printf "Rating: No\nPage: %s\nTitle: %s\n\n" .Permalink .Title }}
 <div class="feedback-widget" style="margin-top: 2rem; padding: 1rem; border-top: 1px solid #e0e0e0;">
   <p style="font-weight: 600; margin-bottom: 0.5rem;">Was this page helpful?</p>
   <div class="feedback-buttons">
-    <a href="https://github.com/jaegertracing/documentation/issues/new?title={{ $yesTitle }}&labels=documentation,feedback&body={{ $yesBody }}"
+    <a href="https://github.com/jaegertracing/documentation/issues/new?title={{ $yesTitle }}&body={{ $yesBody }}"
        target="_blank"
        style="display:inline-block; margin-right: 0.5rem; padding: 0.4rem 1rem; background:#00adb5; color:#fff; border-radius:4px; text-decoration:none;">
       👍 Yes
     </a>
-    <a href="https://github.com/jaegertracing/documentation/issues/new?title={{ $noTitle }}&labels=documentation,feedback&body={{ $noBody }}"
+    <a href="https://github.com/jaegertracing/documentation/issues/new?title={{ $noTitle }}&body={{ $noBody }}"
        target="_blank"
        style="display:inline-block; padding: 0.4rem 1rem; background:#e0e0e0; color:#333; border-radius:4px; text-decoration:none;">
       👎 No
