@@ -196,3 +196,106 @@ test('result links are site-relative', async ({ page }) => {
   for (const href of await resultHrefs(page, PAGE_RESULTS))
     expect(href).toMatch(/^\//);
 });
+
+const NAVBAR_TOGGLE = '.td-navbar__search-toggle';
+const NAVBAR_DROPDOWN = '.td-navbar .pf-searchbox-dropdown';
+
+const smallScreens = [
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'tablet', width: 800, height: 1024 },
+];
+
+for (const { name, width, height } of smallScreens) {
+  test(`navbar search toggle on ${name} reveals a usable search box`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const toggle = page.locator(NAVBAR_TOGGLE);
+    const input = page.locator(NAVBAR_INPUT);
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).not.toBeVisible();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(input).toBeVisible();
+    await expect(input).toBeFocused();
+    const inputBox = await input.boundingBox();
+    expect(inputBox).not.toBeNull();
+    if (inputBox) {
+      expect(inputBox.x).toBeGreaterThanOrEqual(0);
+      expect(inputBox.x + inputBox.width).toBeLessThanOrEqual(width);
+    }
+
+    await input.fill(QUERY);
+    await expect(page.locator(NAVBAR_SUMMARY)).toBeVisible();
+    await expect
+      .poll(() => linkedDocsVersions(page, NAVBAR_RESULTS))
+      .toEqual([latestV2()]);
+    const dropdownBox = await page.locator(NAVBAR_DROPDOWN).boundingBox();
+    expect(dropdownBox).not.toBeNull();
+    if (dropdownBox) {
+      expect(dropdownBox.x).toBeGreaterThanOrEqual(0);
+      expect(dropdownBox.x + dropdownBox.width).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
+test('navbar search toggle dismisses on button click, Escape, outside click, and resize', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const toggle = page.locator(NAVBAR_TOGGLE);
+  const input = page.locator(NAVBAR_INPUT);
+  const results = page.locator(NAVBAR_RESULTS);
+
+  await toggle.click();
+  await expect(input).toBeVisible();
+  await toggle.click();
+  await expect(input).not.toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle.click();
+  await input.fill(QUERY);
+  await expect(results).toBeVisible();
+
+  // First Escape closes Pagefind's result popup; second closes the search bar.
+  await input.press('Escape');
+  await expect(results).not.toBeVisible();
+  await expect(input).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+  await input.press('Escape');
+  await expect(input).not.toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await expect(input).toBeVisible();
+  await page.locator('h1').first().click();
+  await expect(input).not.toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle.click();
+  await expect(input).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).not.toBeVisible();
+  await expect(input).toBeVisible();
+});
+
+test('navbar search toggle is omitted on docs sidebar pages and the search page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/2.dev/');
+  await expect(page.locator(NAVBAR_TOGGLE)).toHaveCount(0);
+  await expect(
+    page.locator('.td-sidebar pagefind-searchbox input'),
+  ).toHaveCount(1);
+
+  await page.goto('/search/');
+  await expect(page.locator(NAVBAR_TOGGLE)).toHaveCount(0);
+});
