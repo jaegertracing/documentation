@@ -66,6 +66,56 @@
     });
   }
 
+  /** Wires the small-screen magnifier button to reveal the navbar search box. */
+  function initNavbarToggle() {
+    const navbar = document.querySelector('.td-navbar');
+    const toggle = navbar?.querySelector('.td-navbar__search-toggle');
+    const searchWrap = document.getElementById('td-navbar-search');
+    const searchBox = searchWrap?.querySelector('pagefind-searchbox');
+    if (!navbar || !toggle || !searchWrap || !searchBox) return;
+
+    const isOpen = () => navbar.classList.contains('td-navbar--search-open');
+
+    function open() {
+      navbar.classList.add('td-navbar--search-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      searchBox.focus();
+    }
+
+    function close(restoreFocus) {
+      if (!isOpen()) return;
+      navbar.classList.remove('td-navbar--search-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => {
+      if (isOpen()) close(false);
+      else open();
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!isOpen()) return;
+      if (searchWrap.contains(event.target) || toggle.contains(event.target)) {
+        return;
+      }
+      close(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !isOpen() || event.defaultPrevented) {
+        return;
+      }
+      event.preventDefault();
+      close(true);
+    });
+
+    const desktop = window.matchMedia('(min-width: 992px)');
+    desktop.addEventListener('change', (event) => {
+      if (event.matches) close(false);
+    });
+  }
+
   function init() {
     const manager = window.PagefindComponents.getInstanceManager();
     const popupSearch = manager.getInstance('default');
@@ -89,6 +139,7 @@
       .forEach((form) =>
         form.addEventListener('submit', (event) => event.preventDefault()),
       );
+    initNavbarToggle();
     if (!versionSelect) return;
 
     const pageSearch = manager.getInstance('page');
@@ -132,6 +183,13 @@
   // The component bundle is a module script, which runs after this file. It
   // is absent when the site has no search index, as under `npm run serve`.
   document.addEventListener('DOMContentLoaded', () => {
-    if (window.PagefindComponents) init();
+    if (!window.PagefindComponents) {
+      const toggleItem = document
+        .querySelector('.td-navbar__search-toggle')
+        ?.closest('li');
+      if (toggleItem) toggleItem.hidden = true;
+      return;
+    }
+    init();
   });
 })();
