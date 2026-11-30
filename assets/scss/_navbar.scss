@@ -33,4 +33,11 @@ $navbar-margin-top: -($navbar-brand-size - $navbar-brand-base) / 2;
     width: 1.75em;
     text-align: center;
   }
+  // Allow navbar dropdowns (e.g. Project, theme switcher) to escape
+  // .td-navbar-nav-scroll's overflow-x clipping on mobile viewports.
+  @include media-breakpoint-down(lg) {
+    .dropdown {
+      position: static;
+    }
+  }
 }
