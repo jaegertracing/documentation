@@ -269,8 +269,7 @@ To enable automated ILM/ISM rollover:
 
 * Create a lifecycle policy named `jaeger-ilm-policy` (Elasticsearch ILM via `_ilm/policy/jaeger-ilm-policy`, or OpenSearch ISM via `_plugins/_ism/policies/jaeger-ilm-policy` with an `ism_template` matching your Jaeger index patterns).
 
-  For example, the following Elasticsearch ILM policy rolls over the active index when it is
-  older than 1m and deletes indices that are older than 2m.
+  For example, the following Elasticsearch ILM policy triggers rollover when the active index reaches `1m` of age and configures a delete phase with `min_age` set to `2m` measured from rollover rather than index creation (periodic ILM polling can also delay both rollover and deletion):
 
   ```shell
   curl -X PUT \
@@ -317,6 +316,10 @@ To enable automated ILM/ISM rollover:
   {{< info >}}
   Make sure the configured ILM/ISM policy (`jaeger-ilm-policy` by default) exists before running `init`; otherwise, initialization fails.
   {{< /info >}}
+
+  {{< warning >}}
+  When mixing strategies across index types (for example, `periodic` for spans and `auto_rollover` for services), do not run `jaeger-es-rollover -e ES_USE_ILM=true init`. The initializer installs lifecycle settings in both spans and services templates whose index patterns (such as `jaeger-span-*`) match periodic span indices as well. Use external tooling to initialize and apply lifecycle templates only to the intended index types.
+  {{< /warning >}}
 
   The initializer performs the three operations [described above](#initialize) (creates index templates, initial numbered seed indices, and read/write aliases), with these lifecycle additions:
 
