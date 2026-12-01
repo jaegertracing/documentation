@@ -320,7 +320,7 @@ To enable automated ILM/ISM rollover:
   {{< /info >}}
 
   {{< warning >}}
-  When mixing strategies across index types (for example, `periodic` for spans and `auto_rollover` for services), do not run `jaeger-es-rollover -e ES_USE_ILM=true init`. The initializer installs lifecycle settings in both spans and services templates whose index patterns (such as `jaeger-span-*`) match periodic span indices as well. Use external tooling to initialize and apply lifecycle templates only to the intended index types.
+  When mixing strategies across index types (for example, `periodic` for spans and `auto_rollover` for services), do not run `jaeger-es-rollover -e ES_USE_ILM=true init`. The initializer installs lifecycle settings in both spans and services templates whose index patterns (such as `jaeger-span-*`) match periodic span indices as well. Use external tooling to initialize and apply lifecycle templates only to the intended index types. For OpenSearch, also restrict the ISM policy's `ism_template.index_patterns` to the intended index types so the policy does not attach to periodic span indices.
   {{< /warning >}}
 
   The initializer performs the three operations [described above](#initialize) (creates index templates, initial numbered seed indices, and read/write aliases), with these lifecycle additions:
