@@ -132,7 +132,7 @@ extensions:
 
 The default value, `0`, means no limit. When a trace has more spans than the limit, the query service returns only the first `max_trace_size` spans, in the order in which the storage backend returned them, and adds a warning to the first of these spans, for example `trace has more than 10000 spans, showing first 10000 spans only`. The UI shows this warning in the span details.
 
-The limit applies to every trace that the query service assembles: traces retrieved by ID, including those found in the archive storage, and traces returned by a search, whether the request comes from the UI, the query APIs or the MCP server. It does not apply when an API request asks for raw traces (the `raw` parameter of the HTTP API that the UI uses, or `rawTraces` in API v3): the query service then returns the spans exactly as the storage backend returned them, without adjustments. The storage backend still reads the whole trace; the limit only caps what the query service keeps and returns.
+The limit applies to every trace that the query service assembles: traces retrieved by ID, including those found in the archive storage, and traces returned by a search, whether the request comes from the UI, the query APIs or the MCP server. It does not apply when an API request asks for raw traces (the `raw` parameter of the HTTP API that the UI uses, or `rawTraces` in API v3): the query service then returns the spans without merging, adjusting or limiting them. The storage backend still reads the whole trace; the limit only caps what the query service keeps and returns.
 
 #### UI Base Path
 
