@@ -120,6 +120,20 @@ extensions:
 
  Setting this parameter to zero (`0s`) disables clock skew adjustment completely. This setting applies to all traces retrieved from the given query service. There is an open [ticket #197](https://github.com/jaegertracing/jaeger-ui/issues/197) to support toggling the adjustment on and off directly in the UI.
 
+#### Maximum Trace Size
+
+A trace with a very large number of spans can make the query service run out of memory when it is retrieved (see [issue #1051](https://github.com/jaegertracing/jaeger/issues/1051)). The `jaeger_query` extension supports a configuration property that limits the number of spans it returns for a single trace.
+
+```yaml
+extensions:
+  jaeger_query:
+    max_trace_size: 10000
+```
+
+The default value, `0`, means no limit. When a trace has more spans than the limit, the query service returns only the first `max_trace_size` spans, in the order in which the storage backend returned them, and adds a warning to the first of these spans, for example `trace has more than 10000 spans, showing first 10000 spans only`. The UI shows this warning in the span details.
+
+The limit applies to every trace that the query service assembles: traces retrieved by ID, including those found in the archive storage, and traces returned by a search, whether the request comes from the UI, the query APIs or the MCP server. It does not apply when an API request asks for raw traces (the `raw` parameter of the HTTP API that the UI uses, or `rawTraces` in API v3): the query service then returns the spans exactly as the storage backend returned them, without adjustments. The storage backend still reads the whole trace; the limit only caps what the query service keeps and returns.
+
 #### UI Base Path
 
 Jaeger UI is normally served at the root of a host, e.g. `https://jaeger.example.com/`. In many deployments it is convenient to expose it under a URL prefix instead, e.g. `https://example.com/jaeger/`, so Jaeger can share a hostname with other services routed through a reverse proxy or ingress controller.
