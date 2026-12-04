@@ -18,5 +18,10 @@
   </div>
   <div class="td-footer__copyright-wrapper">
     {{ partial "footer/copyright.html" . }}
+    {{ with .Site.Params.lf_copyright }}
+      <div>
+        <span class="td-footer__copyright">{{ . | $.Page.RenderString }}</span>
+      </div>
+    {{ end }}
   </div>
 </footer>
