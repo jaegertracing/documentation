@@ -13,6 +13,22 @@ Cassandra also has the following officially supported resources available from t
 - [Helm chart](https://artifacthub.io/packages/helm/bitnami/cassandra) from Bitnami
 - [Kubernetes Operator](https://github.com/k8ssandra/cass-operator) from DataStax
 
+## Searching by operation and tags
+
+A search that combines an operation name with a tag can return fewer traces than
+requested, even when more traces match. Jaeger reads a limited list of trace IDs
+from the operation index and another from the tag index, then keeps the IDs that
+appear in both. For example, a rare tag can identify an older trace that falls
+outside the list for a busy operation.
+
+If an expected trace is missing, narrow the time range around the event or
+increase the search depth to read more candidates. With the
+[HTTP API](../../architecture/apis/#query-json-over-http), set
+`query.searchDepth` on `GET /api/v3/traces`. If you know the trace ID, look it
+up directly to bypass the search indexes. See the
+[storage backend comparison](../../faq/#what-is-the-recommended-storage-backend)
+when choosing a backend for frequent searches across tags.
+
 ## Configuration
 
 A sample configuration for Jaeger with Cassandra backend is available in the Jaeger repository: [config-cassandra.yaml](https://github.com/jaegertracing/jaeger/blob/v2.23.0/cmd/jaeger/config-cassandra.yaml). In the future the configuration documentation will be auto-generated from the schema. Meanwhile, please refer to [config.go](https://github.com/jaegertracing/jaeger/blob/v2.23.0/internal/storage/cassandra/config/config.go) as the authoritative source.
