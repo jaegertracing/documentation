@@ -45,15 +45,15 @@ $navbar-margin-top: -($navbar-brand-size - $navbar-brand-base) / 2;
   }
 
   @include media-breakpoint-down(lg) {
-    &:has(.td-navbar__search.show) > .container-fluid {
+    &:has(.td-navbar__search:is(.show, .collapsing)) > .container-fluid {
       flex-wrap: wrap;
     }
 
-    &.td-navbar-cover:has(.td-navbar__search.show) {
+    &.td-navbar-cover:has(.td-navbar__search:is(.show, .collapsing)) {
       background-color: $jaeger-blue-dark !important;
     }
 
-    .td-navbar__search.show {
+    .td-navbar__search:is(.show, .collapsing) {
       display: block !important;
       width: 100%;
       padding-top: 0.5rem;

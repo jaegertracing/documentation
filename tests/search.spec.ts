@@ -266,12 +266,19 @@ test('navbar search toggle dismisses on button click, Escape, and outside click'
   await expect(searchWrap).not.toHaveClass(/collapsing/);
   await input.fill(QUERY);
   await expect(results).toBeVisible();
+  await expect(page.locator(NAVBAR_SUMMARY)).toBeVisible();
 
   // First Escape closes Pagefind's result popup; second closes the search bar.
   await input.press('Escape');
   await expect(results).not.toBeVisible();
   await expect(input).toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+  await input.press('ArrowDown');
+  await expect(results).toBeVisible();
+  await input.press('Escape');
+  await expect(results).not.toBeVisible();
+  await expect(searchWrap).toHaveClass(/show/);
 
   await input.press('Escape');
   await expect(searchWrap).not.toHaveClass(/collapsing/);
@@ -288,6 +295,88 @@ test('navbar search toggle dismisses on button click, Escape, and outside click'
   await page.locator('h1').first().click();
   await expect(input).not.toBeVisible();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+for (const { name, width, height } of smallScreens) {
+  test(`navbar search layout stays active during collapse transitions on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const navbar = page.locator('.td-navbar');
+    const container = page.locator('.td-navbar > .container-fluid');
+    const toggle = page.locator(NAVBAR_TOGGLE);
+    const searchWrap = page.locator('#td-navbar-search');
+
+    await toggle.click();
+    await expect(searchWrap).toHaveClass(/collapsing/);
+    await expect(container).toHaveCSS('flex-wrap', 'wrap');
+    await expect(searchWrap).toHaveClass(/show/);
+    const expandedBackground = await navbar.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+
+    await toggle.click();
+    await expect(searchWrap).toHaveClass(/collapsing/);
+    await expect(container).toHaveCSS('flex-wrap', 'wrap');
+    await expect(navbar).toHaveCSS('background-color', expandedBackground);
+  });
+}
+
+test('navbar search stays expanded on desktop after resizing from mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const toggle = page.locator(NAVBAR_TOGGLE);
+  const searchWrap = page.locator('#td-navbar-search');
+  const input = page.locator(NAVBAR_INPUT);
+
+  await toggle.click();
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(toggle).not.toBeVisible();
+  await expect(input).toBeVisible();
+  await page.locator('h1').first().click();
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(input).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(input).toBeVisible();
+});
+
+test('Escape outside search or prevented by another handler does not collapse it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const toggle = page.locator(NAVBAR_TOGGLE);
+  const input = page.locator(NAVBAR_INPUT);
+  const searchWrap = page.locator('#td-navbar-search');
+  const pageLink = page.locator('a[href="/download/"]').first();
+
+  await toggle.click();
+  await expect(input).toBeFocused();
+  await page.evaluate(() => {
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape') event.preventDefault();
+      },
+      { capture: true, once: true },
+    );
+  });
+  await input.press('Escape');
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(input).toBeFocused();
+
+  await pageLink.focus();
+  await page.keyboard.press('Escape');
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(pageLink).toBeFocused();
 });
 
 test('navbar search toggle is omitted on docs sidebar pages and the search page', async ({

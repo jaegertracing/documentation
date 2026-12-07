@@ -84,34 +84,32 @@
 
     toggle.closest('li')?.removeAttribute('hidden');
     searchWrap.addEventListener('shown.bs.collapse', () => searchBox.focus());
-    // Pagefind can prevent Escape after hiding its popup, so track that first press.
-    let pagefindPopupDismissed = false;
     const popupDismissalEscapes = new WeakSet();
 
     document.addEventListener(
       'keydown',
       (event) => {
-        if (event.key !== 'Escape') return;
-        const popup = searchWrap.querySelector('.pf-searchbox-dropdown');
         if (
-          !pagefindPopupDismissed &&
-          popup !== null &&
-          getComputedStyle(popup).display !== 'none'
+          event.key !== 'Escape' ||
+          (!searchWrap.contains(event.target) && !toggle.contains(event.target))
         ) {
+          return;
+        }
+        const popup = searchWrap.querySelector('.pf-searchbox-dropdown');
+        if (popup !== null && getComputedStyle(popup).display !== 'none') {
           popupDismissalEscapes.add(event);
         }
       },
       true,
     );
-    searchBox.addEventListener('input', () => {
-      pagefindPopupDismissed = false;
-    });
-    searchWrap.addEventListener('hidden.bs.collapse', () => {
-      pagefindPopupDismissed = false;
-    });
 
     document.addEventListener('click', (event) => {
-      if (!searchWrap.classList.contains('show')) return;
+      if (
+        !searchWrap.classList.contains('show') ||
+        toggle.getClientRects().length === 0
+      ) {
+        return;
+      }
       if (searchWrap.contains(event.target) || toggle.contains(event.target)) {
         return;
       }
@@ -119,19 +117,27 @@
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !searchWrap.classList.contains('show')) {
+      if (
+        event.key !== 'Escape' ||
+        !searchWrap.classList.contains('show') ||
+        toggle.getClientRects().length === 0
+      ) {
         return;
       }
       if (popupDismissalEscapes.has(event)) {
-        pagefindPopupDismissed = true;
-        if (event.target !== searchInput) {
+        if (!event.defaultPrevented && event.target !== searchInput) {
           event.preventDefault();
           searchInput.focus();
           dismissPagefindPopup(searchInput);
         }
         return;
       }
-      pagefindPopupDismissed = false;
+      if (
+        event.defaultPrevented ||
+        (!searchWrap.contains(event.target) && !toggle.contains(event.target))
+      ) {
+        return;
+      }
       toggle.click();
       toggle.focus();
     });
