@@ -108,19 +108,22 @@ with TLS on its query listener.
 The chat endpoint refuses browser requests that come from another origin with
 `403 Forbidden`, so that a web page a user visits cannot send prompts to the
 agent on their behalf. The Jaeger UI served by `jaeger-query` is on the same
-origin and needs nothing. Clients that are not browsers, such as `curl`, are not
-affected.
+origin and needs nothing. Clients that send no `Origin` header, such as `curl`,
+are not affected; a client that sends an `Origin` that differs from the `Host`
+is refused like a browser.
 
 Two setups need configuration:
 
 - An AG-UI client served from a different origin than the query port.
-- A Jaeger on plain HTTP behind a proxy that rewrites the `Host` header. Over
-  plain HTTP, browsers do not send the `Sec-Fetch-Site` header to hosts other
-  than `localhost`, so the gateway compares the `Origin` header with `Host`, and
-  the rewritten `Host` no longer matches.
+- A Jaeger that browsers reach over plain HTTP through a proxy that rewrites the
+  `Host` header. Over plain HTTP, browsers do not send the `Sec-Fetch-Site`
+  header to hosts other than `localhost`, so the gateway compares the `Origin`
+  header with `Host`, and the rewritten `Host` no longer matches. A proxy that
+  serves HTTPS to the browser does not need this.
 
-In both cases, list the origin the browser sees in the CORS settings of the
-query HTTP server:
+In both cases, list the origin of the page that makes the request in the CORS
+settings of the query HTTP server: the client's origin, such as
+`https://ui.example.com`, or the public Jaeger URL behind the proxy.
 
 ```yaml
 extensions:
@@ -128,7 +131,7 @@ extensions:
     http:
       cors:
         allowed_origins:
-          - https://jaeger.example.com
+          - https://ui.example.com
 ```
 
 The chat endpoint trusts only exact origins, written as
@@ -315,12 +318,14 @@ variable is set in Jaeger's environment, not only in the agent's.
 **`404 Not Found` on dial.** The path is wrong. Goose, for example, serves ACP
 at `/acp`, and its bare host and port return 404.
 
-**`403 Forbidden` from `/api/ai/chat`.** The gateway treated the request as
-cross-origin. This happens with a client served from another origin, or with
-plain HTTP behind a proxy that rewrites `Host`. Add the origin the browser sees
-to `http.cors.allowed_origins`, as described in
+**`403 Forbidden` from `/api/ai/chat`, or a CORS error in the browser
+console.** The request came from another origin. A client served from another
+origin usually fails earlier, at the CORS preflight, so the browser never sends
+the chat request and Jaeger logs nothing. With plain HTTP behind a proxy that
+rewrites `Host`, the chat request returns 403. In both cases, add the origin of
+the requesting page to `http.cors.allowed_origins`, as described in
 [Browser clients on another origin](#browser-clients-on-another-origin). The
-`jaeger-query` log records each refused request as
+`jaeger-query` log records each refused chat request as
 `Rejected cross-origin AI chat request` at debug level, with the `Origin`,
 `Sec-Fetch-Site` and `Host` it saw.
 
