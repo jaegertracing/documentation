@@ -142,7 +142,7 @@ pagefind-results {
   }
 
   @include media-breakpoint-down(md) {
-    --pf-searchbox-dropdown-max-height: 60vh;
+    --pf-searchbox-dropdown-max-height: 60dvh;
   }
 }
 

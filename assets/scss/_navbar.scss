@@ -45,29 +45,28 @@ $navbar-margin-top: -($navbar-brand-size - $navbar-brand-base) / 2;
   }
 
   @include media-breakpoint-down(lg) {
-    &--search-open {
-      &.td-navbar-cover {
-        background-color: $jaeger-blue-dark !important;
-      }
+    &:has(.td-navbar__search.show) > .container-fluid {
+      flex-wrap: wrap;
+    }
 
-      > .container-fluid {
-        flex-wrap: wrap;
-      }
+    &.td-navbar-cover:has(.td-navbar__search.show) {
+      background-color: $jaeger-blue-dark !important;
+    }
 
-      .td-navbar__search {
-        display: block !important;
-        width: 100%;
-        padding-top: 0.5rem;
-        padding-bottom: 0.25rem;
+    .td-navbar__search.show {
+      display: block !important;
+      width: 100%;
+      padding-top: 0.5rem;
+      padding-bottom: 0.25rem;
 
-        @include media-breakpoint-up(md) {
-          flex: 0 0 100%;
-        }
+      @include media-breakpoint-up(md) {
+        flex: 0 0 100%;
       }
     }
   }
 }
 
+// Outranks Docsy's #main_navbar li i rule.
 #main_navbar .td-navbar__search-toggle i {
   padding-right: 0;
 }

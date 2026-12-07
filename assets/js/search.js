@@ -66,53 +66,74 @@
     });
   }
 
-  /** Wires the small-screen magnifier button to reveal the navbar search box. */
-  function initNavbarToggle() {
+  function dismissPagefindPopup(searchInput) {
+    searchInput.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }),
+    );
+  }
+
+  /** Wires the small-screen magnifier button to the navbar search collapse. */
+  function initNavbarSearchToggle() {
     const navbar = document.querySelector('.td-navbar');
     const toggle = navbar?.querySelector('.td-navbar__search-toggle');
     const searchWrap = document.getElementById('td-navbar-search');
     const searchBox = searchWrap?.querySelector('pagefind-searchbox');
     if (!navbar || !toggle || !searchWrap || !searchBox) return;
+    const searchInput = searchBox.querySelector('input');
+    if (!searchInput) return;
 
-    const isOpen = () => navbar.classList.contains('td-navbar--search-open');
+    toggle.closest('li')?.removeAttribute('hidden');
+    searchWrap.addEventListener('shown.bs.collapse', () => searchBox.focus());
+    // Pagefind can prevent Escape after hiding its popup, so track that first press.
+    let pagefindPopupDismissed = false;
+    const popupDismissalEscapes = new WeakSet();
 
-    function open() {
-      navbar.classList.add('td-navbar--search-open');
-      toggle.setAttribute('aria-expanded', 'true');
-      searchBox.focus();
-    }
-
-    function close(restoreFocus) {
-      if (!isOpen()) return;
-      navbar.classList.remove('td-navbar--search-open');
-      toggle.setAttribute('aria-expanded', 'false');
-      if (restoreFocus) toggle.focus();
-    }
-
-    toggle.addEventListener('click', () => {
-      if (isOpen()) close(false);
-      else open();
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape') return;
+        const popup = searchWrap.querySelector('.pf-searchbox-dropdown');
+        if (
+          !pagefindPopupDismissed &&
+          popup !== null &&
+          getComputedStyle(popup).display !== 'none'
+        ) {
+          popupDismissalEscapes.add(event);
+        }
+      },
+      true,
+    );
+    searchBox.addEventListener('input', () => {
+      pagefindPopupDismissed = false;
+    });
+    searchWrap.addEventListener('hidden.bs.collapse', () => {
+      pagefindPopupDismissed = false;
     });
 
     document.addEventListener('click', (event) => {
-      if (!isOpen()) return;
+      if (!searchWrap.classList.contains('show')) return;
       if (searchWrap.contains(event.target) || toggle.contains(event.target)) {
         return;
       }
-      close(false);
+      toggle.click();
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !isOpen() || event.defaultPrevented) {
+      if (event.key !== 'Escape' || !searchWrap.classList.contains('show')) {
         return;
       }
-      event.preventDefault();
-      close(true);
-    });
-
-    const desktop = window.matchMedia('(min-width: 992px)');
-    desktop.addEventListener('change', (event) => {
-      if (event.matches) close(false);
+      if (popupDismissalEscapes.has(event)) {
+        pagefindPopupDismissed = true;
+        if (event.target !== searchInput) {
+          event.preventDefault();
+          searchInput.focus();
+          dismissPagefindPopup(searchInput);
+        }
+        return;
+      }
+      pagefindPopupDismissed = false;
+      toggle.click();
+      toggle.focus();
     });
   }
 
@@ -139,7 +160,7 @@
       .forEach((form) =>
         form.addEventListener('submit', (event) => event.preventDefault()),
       );
-    initNavbarToggle();
+    initNavbarSearchToggle();
     if (!versionSelect) return;
 
     const pageSearch = manager.getInstance('page');
@@ -183,13 +204,6 @@
   // The component bundle is a module script, which runs after this file. It
   // is absent when the site has no search index, as under `npm run serve`.
   document.addEventListener('DOMContentLoaded', () => {
-    if (!window.PagefindComponents) {
-      const toggleItem = document
-        .querySelector('.td-navbar__search-toggle')
-        ?.closest('li');
-      if (toggleItem) toggleItem.hidden = true;
-      return;
-    }
-    init();
+    if (window.PagefindComponents) init();
   });
 })();
