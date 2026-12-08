@@ -6,11 +6,11 @@ hasparent: true
 
 ## Introduction
 
-* Supported ES versions: 7.x, 8.x
+* Supported ES versions: 7.x, 8.x, 9.x
 
 Elasticsearch version is automatically retrieved from root/ping endpoint. Based on this version Jaeger uses compatible index mappings and Elasticsearch REST API. The version can be explicitly provided via `version:` config property.
 
-Elasticsearch does not require initialization other than [installing and running Elasticsearch](https://www.elastic.co/downloads/elasticsearch). Once it is running, pass the correct configuration values to Jaeger.
+A basic Jaeger deployment with Elasticsearch requires no additional initialization beyond [installing and running Elasticsearch](https://www.elastic.co/downloads/elasticsearch). Once it is running, pass the correct configuration values to Jaeger. Alias-based rollover strategies require one-time initialization, as described below.
 
 Elasticsearch also has the following officially supported resources available from the community and Elastic:
 - [Docker container](https://hub.docker.com/_/elasticsearch) from Elastic for getting a single node up quickly
@@ -52,7 +52,7 @@ Async mode is the default because it costs the least, not because it is the safe
 
 ### Idempotent writes
 
-Every span document has a deterministic `_id` derived from the content of the span, in both write modes. Writing the same span again overwrites the existing document instead of creating a duplicate, so a batch that is retried after a lost acknowledgement leaves exactly one copy of each span. Elasticsearch enforces `_id` uniqueness within one index, so a retry that lands after an alias or data stream rolled over writes a second copy into the new index. A span whose document cannot be JSON-encoded, for example an attribute holding NaN, is logged and skipped rather than written or reported. Client-supplied ids disable the auto-id fast path in Elasticsearch, which adds a small per-document indexing cost.
+Every span document has a deterministic `_id` derived from the content of the span, in both write modes. Writing the same span again overwrites the existing document instead of creating a duplicate, so a batch that is retried after a lost acknowledgement leaves exactly one copy of each span. Elasticsearch enforces `_id` uniqueness within one index, so a retry that lands after an alias rollover writes a second copy into the new index. A span whose document cannot be JSON-encoded, for example an attribute holding NaN, is logged and skipped rather than written or reported. Client-supplied ids disable the auto-id fast path in Elasticsearch, which adds a small per-document indexing cost.
 
 ### Durability versus searchability
 
@@ -75,33 +75,86 @@ In async mode this setting has no effect: a rejected document is logged by the b
 
 ## Index Management Strategies
 
-Jaeger supports three index management strategies:
+Jaeger supports three index management strategies, configured independently per index type (`spans`, `services`, `dependencies`, and `sampling`; see [config_rotation.go][elasticsearch-config-rotation.go]):
 
-| | **Time-based indices** (default) | **Manual rollover** | **Rollover with ILM** (recommended) |
-|---|----------------------------------|--------------|------------------------|
-| How indices are created | Jaeger creates daily or hourly indices (e.g., `jaeger-span-2024-06-18`) | Operator runs `jaeger-es-rollover init` to create the first numbered index (e.g., `jaeger-span-000001`); cron job creates subsequent ones | Operator runs `jaeger-es-rollover init` to create the first index; Elasticsearch creates subsequent ones |
-| Rollover trigger | Automatic (new time period) | `jaeger-es-rollover rollover` cron job | Elasticsearch ILM policy |
-| Retention cleanup | `jaeger-es-index-cleaner` cron job | `jaeger-es-rollover lookback` (optional) + `jaeger-es-index-cleaner` cron jobs | Elasticsearch ILM policy |
-| External tooling required | None | `jaeger-es-rollover init` (one-time) | `jaeger-es-rollover init` (one-time) + ILM policy |
+| | **Time-based indices** (`periodic`, default) | **Manual rollover** (`manual_rollover`) | **Automated ILM/ISM rollover** (`auto_rollover`, recommended) |
+|---|---|---|---|
+| How indices are created | Jaeger creates daily or hourly indices (e.g., `jaeger-span-2024-06-18`) | Operator runs `jaeger-es-rollover init` once; a scheduled job creates subsequent indices | Operator runs `jaeger-es-rollover init` once; Elasticsearch ILM or OpenSearch ISM creates subsequent indices |
+| Rollover trigger | Automatic (new time period) | `jaeger-es-rollover rollover` CronJob | Elasticsearch ILM or OpenSearch ISM policy |
+| Rollover criteria | Time-based only (`day` or `hour`) | `max_age`, `max_size`, `max_docs` | Elasticsearch ILM: `max_age`, `max_size`, `max_docs`; OpenSearch ISM: `min_index_age`, `min_size`, `min_doc_count` (see the [OpenSearch ISM documentation](https://docs.opensearch.org/latest/im-plugin/ism/policies-operations/)) |
+| Retention cleanup | `jaeger-es-index-cleaner` CronJob | `jaeger-es-rollover lookback` (optional) + `jaeger-es-index-cleaner` (`ROLLOVER=true`) CronJobs | ILM/ISM policy (see the retention note below the warning) |
+| External tooling required | None for index creation or rollover | `jaeger-es-rollover init` (one-time) + scheduled rollover/cleanup jobs | `jaeger-es-rollover init` (one-time) + lifecycle policy |
+| Trade-offs | Simplest setup; no initialization or rollover CronJob. However, index sizes and shard utilization can vary with traffic, and retention cleanup must be configured separately. | Tried and tested, with time, size, and document-count rollover criteria. Requires one-time initialization and scheduled rollover/cleanup jobs that need ongoing maintenance. | Elasticsearch ILM or OpenSearch ISM manages rollover and retention through lifecycle policies. Requires policy configuration and initial index/alias setup, but eliminates recurring maintenance jobs. |
+
+{{< warning >}}
+Choose one index management strategy for each index type. When ILM/ISM manages both rollover and retention for an index type:
+
+* Do not schedule `jaeger-es-rollover rollover` or `jaeger-es-rollover lookback` jobs for its indices.
+* Do not run `jaeger-es-index-cleaner` with `ROLLOVER=true` if any matching numbered indices are managed by ILM/ISM or use custom write aliases.
+
+See [Remove old data](#remove-old-data) for the cleaner's scope and limitations. The one-time initialization that prepares the indices and aliases must still be performed.
+{{< /warning >}}
+
+Lifecycle retention is automatic only when the ILM/ISM policy includes a `delete` phase (Elasticsearch ILM) or deletion state (OpenSearch ISM); a policy containing only a rollover action does not automatically delete old indices.
 
 The relevant configuration options are:
 
 | Config property | Default | Relevant strategy | Description |
-|-----------------|---------|-------------------|-------------|
-| `date_layout` | `2006-01-02` | Time-based | Date format for index names (e.g., `2006-01-02-15` for hourly indices) |
-| `use_aliases` | `false` | Manual rollover, ILM | Use read/write aliases instead of time-based indices (enables rollover mode) |
-| `use_ilm` | `false` | ILM | Delegate rollover and retention to Elasticsearch ILM (requires `use_aliases: true`) |
-| `create_mappings` | `true` | All | Create index templates at Jaeger startup. Must be `false` when `use_ilm: true` |
+|---|---|---|---|
+| `indices.<type>.rotation.periodic.date_layout` | `2006-01-02` | Time-based (`periodic`) | Daily (`2006-01-02`) or hourly (`2006-01-02-15`) index naming and rotation |
+| `indices.<type>.rotation.periodic.rollover_frequency` | `day` | Time-based (`periodic`) | Read-side index scan frequency (`day` or `hour`); does not affect index rotation and must be at least as frequent as `date_layout` |
+| `indices.<type>.rotation.manual_rollover.read_alias` | `<prefix><index-name>-read` (e.g., `jaeger-span-read`) | Manual rollover | Optional custom read alias |
+| `indices.<type>.rotation.manual_rollover.write_alias` | `<prefix><index-name>-write` (e.g., `jaeger-span-write`) | Manual rollover | Optional custom write alias |
+| `indices.<type>.rotation.auto_rollover.read_alias` | `<prefix><index-name>-read` (e.g., `jaeger-span-read`) | Automated ILM/ISM | Optional custom read alias |
+| `indices.<type>.rotation.auto_rollover.write_alias` | `<prefix><index-name>-write` (e.g., `jaeger-span-write`) | Automated ILM/ISM | Optional custom write alias |
+| `indices.<type>.rotation.auto_rollover.policy_name` | `""` | Automated ILM/ISM | Lifecycle policy name for automated rollover (see [ILM and ISM support](#ilm-and-ism-support) for how it is applied on each backend) |
+| `create_mappings` | `true` | All (top-level under `elasticsearch`) | Controls whether Jaeger creates index templates at startup |
+
+In `periodic` mode, `date_layout` controls when Jaeger writes to a new daily or hourly index, whereas `rollover_frequency` controls how Jaeger scans indices during read queries and does not trigger rollover. Choose a read scan frequency that is at least as frequent as the index naming granularity. Daily indices can use `day` or `hour`, while hourly indices require `hour`. A more frequent read scan is allowed. Startup validation rejects configurations where `date_layout` changes more often than `rollover_frequency`.
+
+For daily indices:
+
+```yaml
+elasticsearch:
+  indices:
+    spans:
+      rotation:
+        periodic:
+          date_layout: "2006-01-02"
+          rollover_frequency: "day"
+```
+
+For hourly indices:
+
+```yaml
+elasticsearch:
+  indices:
+    spans:
+      rotation:
+        periodic:
+          date_layout: "2006-01-02-15"
+          rollover_frequency: "hour"
+```
+
+The legacy alias and ILM flags (`use_aliases`, `use_ilm`, `span_read_alias`, `span_write_alias`, `service_read_alias`, and `service_write_alias`) have been removed from the configuration and are no longer accepted. Use `indices.<type>.rotation` instead. The `jaeger.es.config.rejectLegacyRotationFlags` feature gate remains registered as Stable for compatibility.
+
+Separately, the per-index fields `indices.<type>.date_layout` and `indices.<type>.rollover_frequency` are deprecated and superseded by `indices.<type>.rotation.periodic`; they cannot be combined with `rotation` on the same index type.
 
 {{< info >}}
-The `create_mappings` option is orthogonal to the index management strategy. In any mode, you can set it to `false` if you prefer to manage index templates externally (e.g., via `jaeger-es-rollover init` or your own automation). When using ILM, it **must** be `false` because `jaeger-es-rollover init` already creates the templates as part of index initialization.
+`create_mappings` is a global `elasticsearch` configuration option (sibling of `indices`), not a property under each index's `rotation` block. It is orthogonal to the index management strategy: set it to `false` when templates are managed externally, such as through `jaeger-es-rollover init` or your own automation.
+
+Alias-based rollover requires the three steps described in [Initialize](#initialize).
+
+With `create_mappings: true`, Jaeger creates index templates for `spans` and `services` at startup, and for `sampling` when adaptive sampling is enabled. It does not create a template for `dependencies`. Jaeger startup does not create the initial numbered index or the aliases.
+
+Setting `create_mappings: true` alone therefore does not complete rollover setup. Use `jaeger-es-rollover init` (with `create_mappings: false`) or external tooling.
 {{< /info >}}
 
 ## Index Rollover
 
 [Elasticsearch rollover](https://www.elastic.co/guide/en/elasticsearch/reference/master/indices-rollover-index.html) is an index management strategy that optimizes use of resources allocated to indices.
 For example, indices that do not contain any data still allocate shards, and conversely, a single index might contain significantly more data than the others.
-Jaeger by default stores data in daily indices which might not optimally utilize resources. Rollover feature can be enabled by `use_aliases: true` config property.
+Jaeger by default stores data in daily indices (`periodic` rotation), which can lead to uneven index sizes and shard utilization. Alias-based rollover can be enabled per index type by configuring `indices.<type>.rotation.manual_rollover` (or `auto_rollover` for ILM/ISM).
 
 Rollover lets you configure when to roll over to a new index based on one or more of the following criteria:
 
@@ -109,12 +162,14 @@ Rollover lets you configure when to roll over to a new index based on one or mor
 * `max_docs` - the maximum documents in the index.
 * `max_size` - the maximum estimated size of primary shards (since Elasticsearch 6.x). It uses [byte size units](https://www.elastic.co/guide/en/elasticsearch/reference/master/common-options.html#byte-units) `tb`, `gb`, `mb`.
 
-Rollover index management strategy is more complex than using the default daily indices and it requires an initialization job to prepare the storage and cron jobs to manage indices.
+OpenSearch ISM policies use different condition names; see the "Rollover criteria" row in [Index Management Strategies](#index-management-strategies).
+
+Manual rollover is more complex than using the default time-based indices. It requires a one-time initialization job to prepare the storage, followed by scheduled jobs to manage rollover and retention.
 
 To learn more about rollover index management in Jaeger refer to this
 [article](https://medium.com/jaegertracing/using-elasticsearch-rollover-to-manage-indices-8b3d0c77915d).
 
-For automated rollover, please refer to [ILM Support](#ilm-support) section.
+For automated rollover using Elasticsearch ILM or OpenSearch ISM, see the [ILM and ISM support](#ilm-and-ism-support) section.
 
 {{< info >}}
 The examples for `jaeger-es-rollover` and `jaeger-es-index-cleaner` tools below are shown using
@@ -132,15 +187,38 @@ docker run -it --rm --net=host \
   init http://localhost:9200 # <1>
 ```
 
-<1> If you need to initialize archive storage, add `-e ARCHIVE=true`.
+<1> Running with `-e ARCHIVE=true` switches initialization exclusively to archive span storage (`jaeger-span-archive`) instead of `spans`, `services`, `dependencies`, and `sampling`; run a separate invocation without `-e ARCHIVE=true` for main indices. Use `--skip-dependencies` to exclude `jaeger-dependencies`, or `--adaptive-sampling` to include `jaeger-sampling`.
 
-The initializer performs the following steps for each index type (spans, services, dependencies):
+The initializer performs the following three steps for `spans` and `services` (plus `dependencies` unless excluded with `--skip-dependencies`, and `sampling` when `--adaptive-sampling` is set):
 
 1. **Creates index templates** that define field mappings, shard/replica settings, and index patterns (e.g., `jaeger-span-*`). All future rollover indices inherit their schema from these templates.
 2. **Creates the first rollover index** (e.g., `jaeger-span-000001`). Subsequent rollovers increment this number.
 3. **Creates read and write aliases** (e.g., `jaeger-span-read` and `jaeger-span-write`) pointing to the initial index. Jaeger queries via the read alias and writes via the write alias.
 
-After the initialization, Jaeger can be deployed with `use_aliases: true`.
+After initialization, deploy Jaeger with `create_mappings: false` and `manual_rollover` configured per index type, omitting `read_alias` and `write_alias` to use the default names created by `jaeger-es-rollover` (such as `jaeger-span-read`, `jaeger-span-write`, `jaeger-service-read`, and `jaeger-service-write`):
+
+```yaml
+elasticsearch:
+  create_mappings: false
+  indices:
+    spans:
+      rotation:
+        manual_rollover: {}
+    services:
+      rotation:
+        manual_rollover: {}
+    dependencies:
+      rotation:
+        manual_rollover: {}
+```
+
+Custom alias names require external index, alias, template, and rollover management rather than `jaeger-es-rollover`.
+
+{{< warning >}}
+The `jaeger-es-rollover` utility initializes and manages spans and services together. It does not provide an option to exclude either index type individually.
+When spans and services use different rollover strategies, do not use the utility's `rollover` or `lookback` commands. Use separate tooling that targets only the intended indices.
+The utility also includes dependencies by default (unless `--skip-dependencies` is specified), and sampling when `--adaptive-sampling` is specified.
+{{< /warning >}}
 
 ### Roll over
 
@@ -150,12 +228,12 @@ The next step is to periodically execute the rollover API which rolls the write 
 docker run -it --rm --net=host \
   -e CONDITIONS='{"max_age": "2d"}' \
   jaegertracing/jaeger-es-rollover:latest \
-  rollover  http://localhost:9200 # <1>
+  rollover http://localhost:9200 # <1>
 ```
 
 <1> The command rolls the alias over to a new index if the age of the current write index is older than 2 days. For more conditions see [Elasticsearch docs](https://www.elastic.co/guide/en/elasticsearch/reference/master/indices-rollover-index.html).
 
-The next step is to remove old indices from read aliases. It means that old data will not be available for search. This imitates the behavior of `max_span_age:` config property used in the default index-per-day deployment. This step could be optional and old indices could be simply removed by index cleaner in the next step.
+The next step is to remove old indices from read aliases. It means that old data will not be available for search. This provides a similar retention boundary to `max_span_age` in periodic deployments, but works by removing older indices from the read alias rather than filtering queries by age. This step could be optional and old indices could be simply removed by index cleaner in the next step.
 
 ```sh
 docker run -it --rm --net=host \
@@ -168,7 +246,8 @@ docker run -it --rm --net=host \
 
 ### Remove old data
 
-The historical data can be removed with the `jaeger-es-index-cleaner` that is also used for daily indices.
+Historical rollover indices can be removed by running `jaeger-es-index-cleaner` with `ROLLOVER=true`. This mode scans numbered indices across spans, services, dependencies, and sampling. It skips indices associated with Jaeger's default write aliases, but does not recognize custom write aliases or distinguish ILM/ISM-managed indices.
+Do not use this mode when any matching index type is managed by ILM/ISM or uses custom write aliases. Use appropriately scoped external cleanup instead.
 
 ```shell
 docker run -it --rm --net=host \
@@ -180,25 +259,17 @@ docker run -it --rm --net=host \
 <1> Remove indices older than 14 days.
 
 
-## ILM support
+## ILM and ISM support
 
-[Elasticsearch ILM](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-lifecycle-management.html) automatically manages indices according to performance, resiliency, and retention requirements.
+[Elasticsearch ILM](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-lifecycle-management.html) (and OpenSearch ISM, Index State Management) automatically manage indices according to performance, resiliency, and retention requirements.
 
-ILM support is an alternative to the manual rollover + lookback +
-index-cleaner workflow described above. When ILM is enabled,
-Elasticsearch manages rollover and retention automatically
-according to the configured policy.
+Automated lifecycle management is an alternative to the manual `rollover` + `lookback` + `index-cleaner` workflow described above. Elasticsearch or OpenSearch manages rollover according to the configured policy. For when the policy also deletes old indices, see the [retention note](#index-management-strategies) after the first warning in Index Management Strategies.
 
-For example:
-* Rollover to a new index by size (bytes or number of documents) or age, archiving previous indices
-* Delete stale indices to enforce data retention standards
+To enable automated ILM/ISM rollover:
 
-To enable ILM support:
+* Create a lifecycle policy named `jaeger-ilm-policy` (Elasticsearch ILM via `_ilm/policy/jaeger-ilm-policy`, or OpenSearch ISM via `_plugins/_ism/policies/jaeger-ilm-policy` with an `ism_template` matching your Jaeger index patterns).
 
-* Create an ILM policy in elasticsearch named jaeger-ilm-policy.
-
-  For example, the following policy will rollover the "active" index when it is
-  older than 1m and delete indices that are older than 2m.
+  For example, the following Elasticsearch ILM policy triggers rollover when the active index is older than 1m and sets a `delete` phase `min_age` of 2m measured from rollover rather than index creation (ILM polling can also delay both rollover and deletion):
 
   ```shell
   curl -X PUT \
@@ -231,32 +302,56 @@ To enable ILM support:
   EOF
   ```
 
-* Run rollover initializer with `ES_USE_ILM=true`:
+* Run the rollover initializer with `ES_USE_ILM=true` (also supports OpenSearch ISM when running against an OpenSearch cluster; set `-e ES_ILM_POLICY_NAME=<name>` if using a policy name other than `jaeger-ilm-policy`):
 
   ```shell
-  docker run -it --rm --net=host\
+  docker run -it --rm --net=host \
     -e ES_USE_ILM=true \
     jaegertracing/jaeger-es-rollover:latest \
     init http://localhost:9200 # <1>
   ```
 
-  <1> If you need to initialize archive storage, add `-e ARCHIVE=true`.
+  <1> Running a separate invocation with `-e ARCHIVE=true` initializes archive span storage (`jaeger-span-archive`) only, instead of `spans`, `services`, `dependencies`, and `sampling`; omit it when initializing main indices.
+
+  Do not combine `ARCHIVE=true` with `ES_USE_ILM=true` for archive rollover: the initializer currently reuses the `jaeger-span` template, whose rollover alias targets the main span write alias (`jaeger-span-write` by default) instead of the archive write alias (`jaeger-span-archive-write` by default). Both names change with a custom index prefix.
 
   {{< info >}}
-  While initializing with ILM support, make sure that an ILM policy named `jaeger-ilm-policy` is created in Elasticsearch beforehand (see the previous step), otherwise the following error message will be shown:
-
-  "ILM policy jaeger-ilm-policy doesn't exist in Elasticsearch. Please create it and rerun init"
+  Make sure the configured ILM/ISM policy (`jaeger-ilm-policy` by default) exists before running `init`; otherwise, initialization fails.
   {{< /info >}}
 
-  The initializer performs the same steps as [described above](#initialize) (creates index templates, seed indices, and aliases), with the following ILM-specific additions:
+  {{< warning >}}
+  When mixing strategies across index types (for example, `periodic` for spans and `auto_rollover` for services), do not run `jaeger-es-rollover init` with `ES_USE_ILM=true`. The initializer installs lifecycle settings in the spans and services templates, in the dependencies template (unless `--skip-dependencies` is set), and in the sampling template (when `--adaptive-sampling` is set). The index patterns of these templates (such as `jaeger-span-*`) also match periodic indices of the same type. Use external tooling to initialize and apply lifecycle templates only to the intended index types. For OpenSearch, also restrict the ISM policy's `ism_template.index_patterns` to the intended index types so the policy does not attach to periodic span indices.
+  {{< /warning >}}
 
-  * Validates that the ILM policy (`jaeger-ilm-policy`) exists in Elasticsearch.
-  * Embeds `index.lifecycle.name` and `index.lifecycle.rollover_alias` in the index templates, so Elasticsearch automatically applies the ILM policy to every new rollover index.
-  * Sets `is_write_index: true` on the write aliases, which is required for Elasticsearch to perform ILM-triggered rollovers.
+  The initializer performs the [same three steps](#initialize) as for manual rollover, with these lifecycle additions:
 
-  With ILM enabled, Elasticsearch manages rollovers and retention automatically — you no longer need the `rollover`, `lookback`, or `index-cleaner` cron jobs described above.
+  * Validates that the configured ILM or ISM policy (default: `jaeger-ilm-policy`) exists in the cluster.
+  * Embeds the lifecycle policy settings in the index templates (see the end of this section for how this works on each backend).
+  * Sets `is_write_index: true` on the write aliases so Elasticsearch or OpenSearch can perform automatic rollovers.
 
-  After the initialization, deploy Jaeger with `use_ilm: true` and `use_aliases: true`.
+  For which maintenance jobs to avoid with ILM/ISM, see the warning in [Index Management Strategies](#index-management-strategies).
+
+* After initialization, deploy Jaeger with `create_mappings: false` and `auto_rollover` configured per index type:
+
+  ```yaml
+  elasticsearch:
+    create_mappings: false
+    indices:
+      spans:
+        rotation:
+          auto_rollover:
+            policy_name: "jaeger-ilm-policy"
+      services:
+        rotation:
+          auto_rollover:
+            policy_name: "jaeger-ilm-policy"
+      dependencies:
+        rotation:
+          auto_rollover:
+            policy_name: "jaeger-ilm-policy"
+  ```
+
+How the policy reaches the index templates depends on the backend. On Elasticsearch, templates embed `index.lifecycle.name` and `index.lifecycle.rollover_alias`. On OpenSearch, templates set `plugins.index_state_management.rollover_alias` to the write alias, and the policy is attached through its own `ism_template`. When Jaeger creates the templates at startup (`create_mappings: true`), `indices.spans.rotation.auto_rollover.policy_name` supplies the policy name for all of them, and the `policy_name` values of the other index types are not used. The spans value must be non-empty even on OpenSearch for Jaeger to set the rollover alias.
 
 
 ## Upgrading
@@ -334,3 +429,4 @@ There might exist more effective migration procedure. Please share with the comm
 
 [config-elasticsearch.yaml]: https://github.com/jaegertracing/jaeger/blob/main/cmd/jaeger/config-elasticsearch.yaml
 [elasticsearch-config.go]: https://github.com/jaegertracing/jaeger/blob/main/internal/storage/elasticsearch/config/config.go
+[elasticsearch-config-rotation.go]: https://github.com/jaegertracing/jaeger/blob/main/internal/storage/elasticsearch/config/config_rotation.go
