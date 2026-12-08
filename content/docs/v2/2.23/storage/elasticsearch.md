@@ -263,11 +263,7 @@ docker run -it --rm --net=host \
 
 [Elasticsearch ILM](https://www.elastic.co/guide/en/elasticsearch/reference/current/index-lifecycle-management.html) (and OpenSearch ISM, Index State Management) automatically manage indices according to performance, resiliency, and retention requirements.
 
-Automated lifecycle management is an alternative to the manual `rollover` + `lookback` + `index-cleaner` workflow described above. Elasticsearch or OpenSearch manages rollover and retention according to the configured policy.
-
-For example:
-* Roll over to a new index by size (bytes or number of documents) or age, retaining previous indices until they are deleted or archived by separate lifecycle actions.
-* Delete stale indices to enforce data retention standards.
+Automated lifecycle management is an alternative to the manual `rollover` + `lookback` + `index-cleaner` workflow described above. Elasticsearch or OpenSearch manages rollover according to the configured policy. For when the policy also deletes old indices, see the [retention note](#index-management-strategies) after the first warning in Index Management Strategies.
 
 To enable automated ILM/ISM rollover:
 
@@ -316,6 +312,8 @@ To enable automated ILM/ISM rollover:
   ```
 
   <1> Running a separate invocation with `-e ARCHIVE=true` initializes archive span storage (`jaeger-span-archive`) only, instead of `spans`, `services`, `dependencies`, and `sampling`; omit it when initializing main indices.
+
+  Do not combine `ARCHIVE=true` with `ES_USE_ILM=true` for archive rollover: in this version the initializer reuses the span template, whose rollover alias targets the main span write alias (`jaeger-span-write` by default) instead of the archive write alias (`jaeger-span-archive-write` by default). Both names change with a custom index prefix.
 
   {{< info >}}
   Make sure the configured ILM/ISM policy (`jaeger-ilm-policy` by default) exists before running `init`; otherwise, initialization fails.
