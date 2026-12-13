@@ -3219,6 +3219,10 @@
     "StatusCode": 206,
     "LastSeen": "2026-11-05T12:04:06.818737-05:00"
   },
+  "https://lfprojects.org/policies/": {
+    "StatusCode": 200,
+    "LastSeen": "2026-12-13T14:10:16.914926-05:00"
+  },
   "https://mentorship.lfx.linuxfoundation.org/": {
     "StatusCode": 200,
     "LastSeen": "2026-11-05T12:07:34.73163-05:00"
