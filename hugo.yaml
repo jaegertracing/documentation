@@ -60,10 +60,10 @@ imaging:
 params:
   copyright:
     authors: >-
-      Jaeger Authors | Docs
-      [CC&nbsp;BY&nbsp;4.0](https://creativecommons.org/licenses/by/4.0) |
-      [Privacy](https://www.linuxfoundation.org/legal/privacy-policy) |
-      [Trademark](https://www.linuxfoundation.org/trademark-usage)
+      Jaeger, a Series of LF Projects, LLC | Docs
+      [CC&nbsp;BY&nbsp;4.0](https://creativecommons.org/licenses/by/4.0)<br>
+      For website terms of use, trademark policy and other project policies
+      please see [lfprojects.org/policies](https://lfprojects.org/policies/).
     from_year: 2017
     to_year: present
 
