@@ -196,3 +196,234 @@ test('result links are site-relative', async ({ page }) => {
   for (const href of await resultHrefs(page, PAGE_RESULTS))
     expect(href).toMatch(/^\//);
 });
+
+const NAVBAR_TOGGLE = '.td-navbar__search-toggle';
+const NAVBAR_DROPDOWN = '.td-navbar .pf-searchbox-dropdown';
+
+const smallScreens = [
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'tablet', width: 800, height: 1024 },
+];
+
+for (const { name, width, height } of smallScreens) {
+  test(`navbar search toggle on ${name} reveals a usable search box`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const toggle = page.locator(NAVBAR_TOGGLE);
+    const input = page.locator(NAVBAR_INPUT);
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).not.toBeVisible();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(input).toBeVisible();
+    await expect(input).toBeFocused();
+    const inputBox = await input.boundingBox();
+    expect(inputBox).not.toBeNull();
+    if (inputBox) {
+      expect(inputBox.x).toBeGreaterThanOrEqual(0);
+      expect(inputBox.x + inputBox.width).toBeLessThanOrEqual(width);
+    }
+
+    await input.fill(QUERY);
+    await expect(page.locator(NAVBAR_SUMMARY)).toBeVisible();
+    await expect
+      .poll(() => linkedDocsVersions(page, NAVBAR_RESULTS))
+      .toEqual([latestV2()]);
+    const dropdownBox = await page.locator(NAVBAR_DROPDOWN).boundingBox();
+    expect(dropdownBox).not.toBeNull();
+    if (dropdownBox) {
+      expect(dropdownBox.x).toBeGreaterThanOrEqual(0);
+      expect(dropdownBox.x + dropdownBox.width).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
+test('navbar search toggle dismisses on button click, Escape, and outside click', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const toggle = page.locator(NAVBAR_TOGGLE);
+  const input = page.locator(NAVBAR_INPUT);
+  const results = page.locator(NAVBAR_RESULTS);
+  const searchWrap = page.locator('#td-navbar-search');
+
+  await toggle.click();
+  await expect(input).toBeVisible();
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+  await toggle.click();
+  await expect(input).not.toBeVisible();
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle.click();
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+  await input.fill(QUERY);
+  await expect(results).toBeVisible();
+  await expect(page.locator(NAVBAR_SUMMARY)).toBeVisible();
+
+  // First Escape closes Pagefind's result popup; second closes the search bar.
+  await input.press('Escape');
+  await expect(results).not.toBeVisible();
+  await expect(input).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+  await input.press('ArrowDown');
+  await expect(results).toBeVisible();
+  await input.press('Escape');
+  await expect(results).not.toBeVisible();
+  await expect(searchWrap).toHaveClass(/show/);
+
+  await input.press('Escape');
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+  await expect(input).not.toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeFocused();
+  await expect(input).toHaveValue(QUERY);
+
+  await toggle.click();
+  await expect(input).toBeVisible();
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+  await expect(input).toHaveValue(QUERY);
+  await page.locator('h1').first().click();
+  await expect(input).not.toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+for (const { name, width, height } of smallScreens) {
+  test(`navbar search layout stays active during collapse transitions on ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const navbar = page.locator('.td-navbar');
+    const container = page.locator('.td-navbar > .container-fluid');
+    const toggle = page.locator(NAVBAR_TOGGLE);
+    const searchWrap = page.locator('#td-navbar-search');
+
+    await toggle.click();
+    await expect(searchWrap).toHaveClass(/collapsing/);
+    await expect(container).toHaveCSS('flex-wrap', 'wrap');
+    await expect(searchWrap).toHaveClass(/show/);
+    const expandedBackground = await navbar.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+
+    await toggle.click();
+    await expect(searchWrap).toHaveClass(/collapsing/);
+    await expect(container).toHaveCSS('flex-wrap', 'wrap');
+    await expect(navbar).toHaveCSS('background-color', expandedBackground);
+  });
+}
+
+test('navbar search stays expanded on desktop after resizing from mobile', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const toggle = page.locator(NAVBAR_TOGGLE);
+  const searchWrap = page.locator('#td-navbar-search');
+  const input = page.locator(NAVBAR_INPUT);
+
+  await toggle.click();
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(toggle).not.toBeVisible();
+  await expect(input).toBeVisible();
+  await page.locator('h1').first().click();
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(input).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(input).toBeVisible();
+});
+
+test('Escape outside search or prevented by another handler does not collapse it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const toggle = page.locator(NAVBAR_TOGGLE);
+  const input = page.locator(NAVBAR_INPUT);
+  const searchWrap = page.locator('#td-navbar-search');
+  const pageLink = page.locator('a[href="/download/"]').first();
+
+  await toggle.click();
+  await expect(input).toBeFocused();
+  await page.evaluate(() => {
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape') event.preventDefault();
+      },
+      { capture: true, once: true },
+    );
+  });
+  await input.press('Escape');
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(input).toBeFocused();
+
+  await pageLink.focus();
+  await page.keyboard.press('Escape');
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(pageLink).toBeFocused();
+});
+
+test('navbar search toggle is omitted on docs sidebar pages and the search page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/docs/2.dev/');
+  await expect(page.locator(NAVBAR_TOGGLE)).toHaveCount(0);
+  await expect(
+    page.locator('.td-sidebar pagefind-searchbox input'),
+  ).toBeVisible();
+
+  await page.goto('/docs/');
+  await expect(page.locator(NAVBAR_TOGGLE)).toBeVisible();
+
+  await page.goto('/download/');
+  await expect(page.locator(NAVBAR_TOGGLE)).toBeVisible();
+
+  await page.goto('/search/');
+  await expect(page.locator(NAVBAR_TOGGLE)).toHaveCount(0);
+});
+
+test('navbar search dismisses popup links before collapsing on Escape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const toggle = page.locator(NAVBAR_TOGGLE);
+  const input = page.locator(NAVBAR_INPUT);
+  const searchWrap = page.locator('#td-navbar-search');
+  const popupLink = page.locator(`${NAVBAR_SUMMARY} a`).first();
+
+  await toggle.click();
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+  await input.fill(QUERY);
+  await expect(popupLink).toBeVisible();
+  await popupLink.focus();
+  await expect(popupLink).toBeFocused();
+  await popupLink.press('Escape');
+  await expect(searchWrap).toHaveClass(/show/);
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+  await expect(popupLink).not.toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(QUERY);
+
+  await input.press('Escape');
+  await expect(searchWrap).not.toHaveClass(/collapsing/);
+  await expect(input).not.toBeVisible();
+});

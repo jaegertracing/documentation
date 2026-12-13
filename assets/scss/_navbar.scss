@@ -33,4 +33,40 @@ $navbar-margin-top: -($navbar-brand-size - $navbar-brand-base) / 2;
     width: 1.75em;
     text-align: center;
   }
+
+  &__search-toggle {
+    background: transparent;
+    border: 0;
+
+    &[aria-expanded='true'] {
+      background-color: rgba($white, 0.15);
+      border-radius: var(--bs-border-radius);
+    }
+  }
+
+  @include media-breakpoint-down(lg) {
+    &:has(.td-navbar__search:is(.show, .collapsing)) > .container-fluid {
+      flex-wrap: wrap;
+    }
+
+    &.td-navbar-cover:has(.td-navbar__search:is(.show, .collapsing)) {
+      background-color: $jaeger-blue-dark !important;
+    }
+
+    .td-navbar__search:is(.show, .collapsing) {
+      display: block !important;
+      width: 100%;
+      padding-top: 0.5rem;
+      padding-bottom: 0.25rem;
+
+      @include media-breakpoint-up(md) {
+        flex: 0 0 100%;
+      }
+    }
+  }
+}
+
+// Outranks Docsy's #main_navbar li i rule.
+#main_navbar .td-navbar__search-toggle i {
+  padding-right: 0;
 }
