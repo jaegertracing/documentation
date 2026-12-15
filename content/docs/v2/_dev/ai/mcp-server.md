@@ -102,6 +102,27 @@ own. Against a deployment with TLS and basic authentication, add
 the endpoint, the same request returns HTTP 404 while the UI and the query API
 remain available.
 
+### Nodecode
+
+[Nodecode](https://nodecode.ai/docs/install) is a coding agent with an MCP
+client built in. It reads its servers from `mcp.servers` in
+`~/.nodecode/config.jsonc`, where an entry with a `url` and no `command` is a
+Streamable HTTP server:
+
+```json
+"mcp": {
+  "servers": {
+    "jaeger": { "url": "http://localhost:16686/api/ai/mcp/" }
+  }
+}
+```
+
+Nodecode turns every tool the server's `tools/list` returns into a function in
+its `mcp:` package, such as `(mcp:jaeger/get-services)`, that its agent calls
+like any other function. The `/mcp` command and `(mcp:status)` show each
+server's state and its tools. If the deployment needs a credential, add it to
+the same entry as `"headers": {"Authorization": "Bearer ..."}`.
+
 ## Securing the endpoint
 
 Access to the MCP endpoint is access to your trace data, and the endpoint has
