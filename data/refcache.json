@@ -139,6 +139,14 @@
     "StatusCode": 200,
     "LastSeen": "2026-11-05T12:03:07.977764-05:00"
   },
+  "https://dev.to/lopster568/building-jaegers-mcp-server-connecting-llms-to-distributed-traces-2jj6": {
+    "StatusCode": 206,
+    "LastSeen": "2026-12-16T23:36:46.76805-05:00"
+  },
+  "https://dev.to/lopster568/does-progressive-disclosure-actually-work-i-benchmarked-jaegers-mcp-server-against-the-naive-21fj": {
+    "StatusCode": 206,
+    "LastSeen": "2026-12-16T23:36:46.833266-05:00"
+  },
   "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/padStart": {
     "StatusCode": 206,
     "LastSeen": "2026-11-05T12:05:01.643608-05:00"
