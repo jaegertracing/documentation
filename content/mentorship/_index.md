@@ -14,7 +14,7 @@ See also:
 
 ## LFX Mentorship September-November 2026 (Term 3)
 
-* [Roshan Singh](https://github.com/lopster568) -- [Evaluating and Optimizing the Jaeger AI Assistant: MCP Tools + Skills](https://github.com/jaegertracing/jaeger/issues/9135) -- blog posts: [Building Jaeger's MCP Server](https://dev.to/lopster568/building-jaegers-mcp-server-connecting-llms-to-distributed-traces-2jj6), [Does Progressive Disclosure Actually Work?](https://dev.to/lopster568/does-progressive-disclosure-actually-work-i-benchmarked-jaegers-mcp-server-against-the-naive-21fj)
+* [Roshan Singh](https://github.com/lopster568) -- [Evaluating and Optimizing the Jaeger AI Assistant: MCP Tools + Skills](https://github.com/jaegertracing/jaeger/issues/9135) -- [blog post 1](https://dev.to/lopster568/building-jaegers-mcp-server-connecting-llms-to-distributed-traces-2jj6), [blog post 2](https://dev.to/lopster568/does-progressive-disclosure-actually-work-i-benchmarked-jaegers-mcp-server-against-the-naive-21fj)
 * [Shashank Singh](https://github.com/sksingh2005) -- [OpenTelemetry-Native Query and State Layers Migration](https://github.com/jaegertracing/jaeger-ui/issues/4278)
 
 ## LFX Mentorship June-August 2026 (Term 2)
