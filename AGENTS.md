@@ -33,7 +33,8 @@ Understanding the repository structure will help you navigate and make changes
 efficiently:
 
 - `content/` - Documentation content in Markdown
-- `themes/jaeger-docs/` - Hugo theme customizations
+- `themes/docsy-overrides/` - Hugo theme customizations that override Docsy
+- `themes/basetheme/` - shortcodes and partials kept from the pre-Docsy theme
 - `static/` - Static assets (images, etc.)
 - `assets/` - Assets processed by Hugo
 - `layouts/` - Custom Hugo layouts
