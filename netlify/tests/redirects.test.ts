@@ -30,6 +30,13 @@ const tests = [
     input: '/docs/1.18/client-libraries/',
     expectedRedirect: '/docs/1.76/client-libraries/',
   },
+  // Paths of the unreleased docs before _dev
+  { input: '/docs/next-release', expectedRedirect: '/docs/1.76/' },
+  { input: '/docs/next-release-v2', expectedRedirect: '/docs/2.dev/' },
+  {
+    input: '/docs/next-release-v2/getting-started/',
+    expectedRedirect: '/docs/2.dev/getting-started/',
+  },
   // Last v1, no redirect
   { input: '/docs/1.76/', expectedRedirect: null },
   { input: '/docs/1.76/faq/', expectedRedirect: null },
