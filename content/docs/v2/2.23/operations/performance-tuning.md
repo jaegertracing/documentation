@@ -36,3 +36,7 @@ In addition to the performance aspects, having spans written to Kafka is useful 
 **jaeger-collector**s can still be scaled in the same way as when writing to storage directly. The trace IDs are used as sharding keys for Kafka partitions, such that all spans for a given trace end up in the same partition of the Kafka topic. Each **jaeger-collector** can write to any partition.
 
 **jaeger-ingester**s can also be scaled as needed to sustain the throughput. They will automatically negotiate and rebalance Kafka partitions among them. However, it does not make sense to run more **jaeger-ingester**s than there are partitions in the Kafka topic, as in this case some of **jaeger-ingester**s will be idle.
+
+## Limit the size of the traces that the query service returns
+
+A trace with a very large number of spans can make the query service run out of memory when someone opens it. Set `max_trace_size` in the `jaeger_query` extension to cap the number of spans returned for each trace. See [Maximum Trace Size](../../deployment/configuration/#maximum-trace-size) for how the limit works.
