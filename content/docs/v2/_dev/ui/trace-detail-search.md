@@ -5,8 +5,9 @@ weight: 2
 ---
 
 Use the search field in the trace header to find and highlight matching spans
-in the trace timeline. Searching does not filter the timeline; use the focus
-control separately to focus on a match.
+in the trace timeline. Searching does not filter the timeline. Use the
+**Focus on matches** control to collapse the trace to paths leading to
+matching spans.
 Text matching is case-insensitive and uses substrings. Span IDs require exact
 matches.
 
