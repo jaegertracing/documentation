@@ -1,10 +1,12 @@
 ---
 title: Search Within a Trace
-description: Filter spans in the trace detail timeline.
+description: Search for and highlight spans in the trace detail timeline.
 weight: 2
 ---
 
-Use the search field in the trace header to filter spans in the trace timeline.
+Use the search field in the trace header to find and highlight matching spans
+in the trace timeline. Searching does not filter the timeline; use the focus
+control separately to focus on a match.
 Text matching is case-insensitive and uses substrings. Span IDs require exact
 matches.
 

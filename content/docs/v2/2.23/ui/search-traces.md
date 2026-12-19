@@ -17,10 +17,11 @@ service, span name, attributes, time range, duration, and result limit.
 - **Min Duration** and **Max Duration**: Filter spans by duration.
 - **Limit**: Limit the number of returned traces.
 
-Search conditions are matched against individual spans, not the trace as a
-whole. Jaeger returns the complete trace when at least one span matches the
-specified conditions. In particular, Min Duration and Max Duration apply to
-individual span durations, not the overall trace duration.
+Search conditions are matched against span data, and Jaeger returns the
+complete trace when the query matches. For multiple conditions, the storage
+backend determines whether they must match the same span or may match
+different spans. Min Duration and Max Duration apply to individual span
+durations, not the overall trace duration.
 
 Each result summarizes the trace with its root service and span name, start
 time, duration, and number of spans. Select a result to open the trace detail
