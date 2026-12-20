@@ -19,18 +19,33 @@ detect duplicates and other errors.
 {{ $redirects := partial "redirects.txt" . -}}
 {{ $rawLines := split $redirects "\n" | complement (slice "") -}}
 {{ $lines := slice -}}
-{{ $prevRedirectRule := "" -}}
+{{ $seen := newScratch -}}
 {{ range $line := $rawLines -}}
   {{ $matches := findRESubmatch `^\s*(\S+)\s+(.+)\s*$` (trim $line " \t") -}}
   {{ with index $matches 0 -}}
     {{ $fromURL := index . 1 -}}
     {{ $toURLwithOptionalModifiers := index . 2 -}}
     {{ $redirectRule := printf "%-35s %s" $fromURL $toURLwithOptionalModifiers -}}
-    {{ if eq $prevRedirectRule $redirectRule -}}
-      {{ warnf "Duplicate redirect rule: %s" $redirectRule -}}
+    {{/* Netlify applies only the first rule that matches a path, with or
+       without a trailing slash, so compare each rule with the first one for its
+       path. Spacing and an explicit 301 (the default) don't make rules differ.
+       Rules with query parameters or conditions (an "=" after the path) can
+       share a path, so they aren't compared. */ -}}
+    {{ if not (strings.Contains $toURLwithOptionalModifiers "=") -}}
+      {{ $source := strings.TrimSuffix "/" $fromURL -}}
+      {{ $to := $toURLwithOptionalModifiers | replaceRE `\s+` " " | replaceRE ` 301$` "" -}}
+      {{ $rule := printf "%s %s" $fromURL $toURLwithOptionalModifiers -}}
+      {{ with $seen.Get $source -}}
+        {{ if eq .to $to -}}
+          {{ warnf "Duplicate redirect rule: %s" $redirectRule -}}
+        {{ else -}}
+          {{ errorf "Conflicting redirect rules for the same path: %q and %q. Netlify applies only one of them." .rule $rule -}}
+        {{ end -}}
+      {{ else -}}
+        {{ $seen.Set $source (dict "to" $to "rule" $rule) -}}
+      {{ end -}}
     {{ end -}}
     {{ $lines = $lines | append $redirectRule -}}
-    {{ $prevRedirectRule = $redirectRule -}}
   {{ else -}}
     {{ errorf "Redirect rule with unexpected format: %s" $line -}}
   {{ end -}}
