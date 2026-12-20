@@ -1,6 +1,5 @@
 ---
 title: Introduction
-linkTitle: '2.20'
 weight: -220
 children:
 - title: Getting Started

@@ -1,0 +1,35 @@
+{{ $cascade := slice (dict "params" (dict "version_menu" "Versions") "target" (dict "path" "/docs**")) }}
+{{ range os.ReadDir "content/docs" }}
+  {{ if and .IsDir (hasPrefix .Name "v") }}
+    {{ $major := strings.TrimPrefix "v" .Name }}
+    {{ range os.ReadDir (printf "content/docs/%s" .Name) }}
+      {{ if .IsDir }}
+        {{ $version := .Name }}
+        {{ $label := $version }}
+        {{ if eq $version "_dev" }}
+          {{ $version = printf "%s.dev" $major }}
+          {{ $label = printf "%s (preview)" $version }}
+        {{ else if eq $major "1" }}
+          {{ $label = printf "%s (archive)" $version }}
+        {{ else if eq $version site.Params.latestV2 }}
+          {{ $label = printf "%s (latest)" $version }}
+        {{ end }}
+        {{ $cascade = $cascade | append (dict
+          "target" (dict "path" (printf "/docs/%s" $version) "kind" "section")
+          "linkTitle" $label
+        ) }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+{{ .AddPage (dict
+  "path" "."
+  "kind" "section"
+  "title" "Documentation"
+  "linkTitle" "Docs"
+  "layout" "default"
+  "params" (dict "no_list" true "toc_hide" true "exclude_search" true "body_class" "td-no-left-sidebar")
+  "cascade" $cascade
+  "content" (dict "mediaType" "text/markdown" "value" "{{% doc_versions %}}")
+) }}

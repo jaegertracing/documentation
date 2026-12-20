@@ -57,19 +57,15 @@ update_links() {
   versionMajor=$(echo "${versionMajorMinor}" | ${SED} 's/\.[[:digit:]]*$//')
   versionMinor=$(echo "${versionMajorMinor}" | ${SED} 's/[[:digit:]]\.//')
   weight=$(printf "%d%02d\n" "$versionMajor" "$versionMinor")
-  # For the _index.md of the current versions, edit the front matter to:
-  # - Set 'robots' to `false` in the cascade
-  # - Remove "(latest)" from the linkTitle and quote the version that is left,
-  #   because YAML reads an unquoted 2.20 as the number 2.2
+  # Older releases stay out of search engine results.
   find ./content/docs/v${versionMajor}/ \
     -name "_index.md" -not -path "*/_dev/*" -not -path "*/${versionMajorMinor}/*" \
     -type f -exec ${SED} -i \
-      -e "s|^\(cascade:\s*{\s*robots:\s*\)true\(.*\)$|\1false\2|g; s|^linkTitle: \([12]\.[0-9]*\) (latest)$|linkTitle: '\1'|g" {} \;
+      -e "s|^\(cascade:\s*{\s*robots:\s*\)true\(.*\)$|\1false\2|g" {} \;
   # loop over a collection of string patterns
   for pattern in \
     "s|https://github.com/jaegertracing/jaeger/tree/main|https://github.com/jaegertracing/jaeger/tree/${versionTag}|g" \
     "s|https://github.com/jaegertracing/jaeger/blob/main|https://github.com/jaegertracing/jaeger/blob/${versionTag}|g" \
-    "s|^linkTitle: [12].dev.*$|linkTitle: ${versionMajorMinor} (latest)|g" \
     "s|^weight: -[12]00.*$|weight: -${weight}|g"
   do
     find ./content/docs/v${versionMajor}/${versionMajorMinor} -type f -exec ${SED} -i -e "${pattern}" {} \;
