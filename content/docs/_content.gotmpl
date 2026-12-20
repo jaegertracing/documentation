@@ -1,15 +1,15 @@
 {{ $cascade := slice (dict "params" (dict "version_menu" "Versions") "target" (dict "path" "/docs**")) }}
 {{ range os.ReadDir "content/docs" }}
   {{ if and .IsDir (hasPrefix .Name "v") }}
-    {{ $major := strings.TrimPrefix "v" .Name }}
+    {{ $majorVersion := strings.TrimPrefix "v" .Name }}
     {{ range os.ReadDir (printf "content/docs/%s" .Name) }}
       {{ if .IsDir }}
         {{ $version := .Name }}
         {{ $label := $version }}
         {{ if eq $version "_dev" }}
-          {{ $version = printf "%s.dev" $major }}
+          {{ $version = printf "%s.dev" $majorVersion }}
           {{ $label = printf "%s (preview)" $version }}
-        {{ else if eq $major "1" }}
+        {{ else if eq $majorVersion "1" }}
           {{ $label = printf "%s (archive)" $version }}
         {{ else if eq $version site.Params.latestV2 }}
           {{ $label = printf "%s (latest)" $version }}
@@ -23,6 +23,7 @@
   {{ end }}
 {{ end }}
 
+{{/* Explicit priority -1 omits sitemap priority; content-adapter pages otherwise default to zero. */}}
 {{ .AddPage (dict
   "path" "."
   "kind" "section"
