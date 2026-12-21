@@ -1,6 +1,5 @@
 ---
 title: Introduction
-linkTitle: 2.dev (preview)
 weight: -200 # == -200 - MINOR
 children:
 - title: Getting Started
@@ -8,7 +7,6 @@ children:
 - title: Features
   url: features
 sidebar_root_for: self
-aliases: [next-release-v2]
 cascade: { robots: true }
 ---
 
