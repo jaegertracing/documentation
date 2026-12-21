@@ -37,9 +37,8 @@ for repo in "${repos[@]}"; do
   fi
 done
 
-links=$(for repo in "${repos[@]}"; do
-  grep -rhoE "$repo/(blob|tree)/main/[^)\"' >#]+" content/docs/v2/_dev || true
-done | sort -u)
+any_repo=$(IFS='|'; echo "${repos[*]}")
+links=$(grep -rhoE "($any_repo)/(blob|tree)/main/[^)\"' >#]+" content/docs/v2/_dev | sort -u)
 echo "Checking $(wc -l <<<"$links" | tr -d ' ') links from _dev against $tag"
 
 missing=0
