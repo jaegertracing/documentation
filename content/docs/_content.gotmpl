@@ -1,7 +1,7 @@
 {{/*
-  This content adapter creates the docs index so its cascade can supply derived
-  version labels before Docsy renders navigation. This avoids storing labels in
-  version front matter or overriding Docsy templates to compute them.
+  This content adapter derives version labels without storing them in version
+  front matter or overriding Docsy templates. Defining the docs index here lets
+  its cascade supply those labels before navigation is rendered.
 */}}
 {{ $cascade := slice (dict "params" (dict "version_menu" "Versions") "target" (dict "path" "/docs**")) }}
 {{ range os.ReadDir "content/docs" }}
