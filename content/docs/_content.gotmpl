@@ -1,7 +1,7 @@
 {{/*
-  This content adapter derives version labels without storing them in version
-  front matter or overriding Docsy templates. Defining the docs index here lets
-  its cascade supply those labels before navigation is rendered.
+  This file creates the Available versions page and the version names shown in
+  navigation, including latest, preview, and archive labels. It uses version
+  directories and release settings so these labels do not need to be updated by hand.
 */}}
 {{ $cascade := slice (dict "params" (dict "version_menu" "Versions") "target" (dict "path" "/docs**")) }}
 {{ range os.ReadDir "content/docs" }}
