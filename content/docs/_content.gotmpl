@@ -1,7 +1,14 @@
 {{/*
-  This file creates the Available versions page and the version names shown in
-  navigation, including latest, preview, and archive labels. It uses version
-  directories and release settings so these labels do not need to be updated by hand.
+  This file runs while Hugo builds the site and does two jobs:
+
+  1. Calculates the navigation label for each documentation version. It reads the
+     version directories and the latest-version setting. For example, it produces
+     2.23 (latest), 2.22, 2.dev (preview), and 1.76 (archive).
+  2. Creates the Available versions page. It preserves the settings and content
+     previously defined in content/docs/_index.md.
+
+  The page supplies the calculated labels to the individual version sections.
+  Ordinary pages keep their own titles.
 */}}
 {{ $cascade := slice (dict "params" (dict "version_menu" "Versions") "target" (dict "path" "/docs**")) }}
 {{ range os.ReadDir "content/docs" }}
