@@ -32,9 +32,7 @@
               {{ if not (.Param "ui.breadcrumb_disable") -}}
                 {{ partial "breadcrumb.html" . -}}
               {{ end -}}
-              <div class="ms-auto">
-                {{ partial "docs/in-page-vers-nav.html" . }}
-              </div>
+              {{ partial "docs/in-page-vers-nav.html" . }}
             </div>
             {{ block "main" . }}{{ end }}
           </main>
