@@ -77,17 +77,17 @@ safe_checkout_main
 
 version="${version_v2}"
 versionMajorMinor=$(echo "${version}" | ${SED} 's/\.[[:digit:]]*$//')
-echo "Creating new documentation for ${version} (${versionMajorMinor})"
-
-cp -r ./content/docs/v2/_dev/ ./content/docs/v2/${versionMajorMinor}
-
-update_links "${versionMajorMinor}" "${version}"
-
 versions=$(grep -E "versionsV2 *:" "${config_file}")
 if [[ "$versions" == *"$versionMajorMinor"* ]]; then
   echo "🔴 ERROR: Version ${versionMajorMinor} is already included in the versions list."
   exit 1
 fi
+
+echo "Creating new documentation for ${version} (${versionMajorMinor})"
+
+cp -r ./content/docs/v2/_dev/ ./content/docs/v2/${versionMajorMinor}
+
+update_links "${versionMajorMinor}" "${version}"
 
 ${SED} -i -e "s/latestV2 *:.*$/latestV2: \"${versionMajorMinor}\"/" "${config_file}"
 ${SED} -i -e "s/binariesLatestV2 *:.*$/binariesLatestV2: \"${version}\"/" "${config_file}"
