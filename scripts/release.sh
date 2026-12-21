@@ -78,7 +78,7 @@ safe_checkout_main
 version="${version_v2}"
 versionMajorMinor=$(echo "${version}" | ${SED} 's/\.[[:digit:]]*$//')
 versions=$(grep -E "versionsV2 *:" "${config_file}")
-if [[ "$versions" == *"$versionMajorMinor"* ]]; then
+if [[ "$versions" == *"\"$versionMajorMinor\""* ]]; then
   echo "🔴 ERROR: Version ${versionMajorMinor} is already included in the versions list."
   exit 1
 fi
