@@ -83,6 +83,11 @@ if [[ "$versions" == *"\"$versionMajorMinor\""* ]]; then
   exit 1
 fi
 
+if [[ -e "./content/docs/v2/${versionMajorMinor}" ]]; then
+  echo "🔴 ERROR: Directory ./content/docs/v2/${versionMajorMinor} already exists."
+  exit 1
+fi
+
 echo "Creating new documentation for ${version} (${versionMajorMinor})"
 
 cp -r ./content/docs/v2/_dev/ ./content/docs/v2/${versionMajorMinor}
