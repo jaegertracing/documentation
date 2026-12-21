@@ -2,10 +2,11 @@
 #
 # This script prepares a documentation release from the maintainer's machine.
 # It checks that every link from the _dev pages into the main branch of the
-# jaeger repository also resolves at the tag of the release, because the
-# release workflow rewrites those links to the tag and a file that moved before
-# the tag fails the link check on the release pull request. When every link
-# resolves, it offers to trigger the Release workflow with the same version.
+# jaeger and jaeger-ui repositories also resolves at the tag of the release,
+# because the release workflow rewrites those links to the tag and a file that
+# moved before the tag fails the link check on the release pull request. When
+# every link resolves, it offers to trigger the Release workflow with the same
+# version.
 #
 #   scripts/pre-release.sh <major.minor.patch>   # a leading v is accepted
 #
@@ -20,18 +21,25 @@ if [[ $# -ne 1 || ! "$1" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 version=${1#v}
 tag="v$version"
-repo=https://github.com/jaegertracing/jaeger
+repos=(
+  https://github.com/jaegertracing/jaeger
+  https://github.com/jaegertracing/jaeger-ui
+)
 
 status() {
   curl -sS -o /dev/null -w '%{http_code}' -I -L "$1"
 }
 
-if [[ "$(status "$repo/releases/tag/$tag")" != 200 ]]; then
-  echo "🔴 Tag $tag does not exist in $repo; release Jaeger before its documentation." >&2
-  exit 1
-fi
+for repo in "${repos[@]}"; do
+  if [[ "$(status "$repo/releases/tag/$tag")" != 200 ]]; then
+    echo "🔴 Tag $tag does not exist in $repo; release it before the documentation." >&2
+    exit 1
+  fi
+done
 
-links=$(grep -rhoE "$repo/(blob|tree)/main/[^)\"' >#]+" content/docs/v2/_dev | sort -u)
+links=$(for repo in "${repos[@]}"; do
+  grep -rhoE "$repo/(blob|tree)/main/[^)\"' >#]+" content/docs/v2/_dev || true
+done | sort -u)
 echo "Checking $(wc -l <<<"$links" | tr -d ' ') links from _dev against $tag"
 
 missing=0

@@ -66,6 +66,8 @@ update_links() {
   for pattern in \
     "s|https://github.com/jaegertracing/jaeger/tree/main|https://github.com/jaegertracing/jaeger/tree/${versionTag}|g" \
     "s|https://github.com/jaegertracing/jaeger/blob/main|https://github.com/jaegertracing/jaeger/blob/${versionTag}|g" \
+    "s|https://github.com/jaegertracing/jaeger-ui/tree/main|https://github.com/jaegertracing/jaeger-ui/tree/${versionTag}|g" \
+    "s|https://github.com/jaegertracing/jaeger-ui/blob/main|https://github.com/jaegertracing/jaeger-ui/blob/${versionTag}|g" \
     "s|^weight: -[12]00.*$|weight: -${weight}|g"
   do
     find ./content/docs/v${versionMajor}/${versionMajorMinor} -type f -exec ${SED} -i -e "${pattern}" {} \;
