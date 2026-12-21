@@ -1,6 +1,7 @@
 ---
 title: Custom Skills
 description: Markdown playbooks that teach an agent how to analyze traces, and how Jaeger serves them.
+aliases: [../skills]
 hasparent: true
 weight: 3
 ---
