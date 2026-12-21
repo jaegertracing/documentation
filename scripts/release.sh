@@ -76,7 +76,7 @@ set -x
 safe_checkout_main
 
 version="${version_v2}"
-versionMajorMinor=$(echo "${version}" | ${SED} 's/\.[[:digit:]]$//')
+versionMajorMinor=$(echo "${version}" | ${SED} 's/\.[[:digit:]]*$//')
 echo "Creating new documentation for ${version} (${versionMajorMinor})"
 
 cp -r ./content/docs/v2/_dev/ ./content/docs/v2/${versionMajorMinor}
