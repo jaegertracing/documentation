@@ -206,6 +206,14 @@ menu:
 
 module:
   mounts:
+    # Expose the installed originals so local wrappers can call them.
+    - source: layouts
+      target: layouts
+    - source: node_modules/docsy/layouts/_partials/breadcrumb.html
+      target: layouts/_partials/docsy/breadcrumb.html
+    - source: node_modules/docsy/layouts/_partials/version-banner.html
+      target: layouts/_partials/docsy/version-banner.html
+
     # Content
     - files:
         - '! docs/v?'
