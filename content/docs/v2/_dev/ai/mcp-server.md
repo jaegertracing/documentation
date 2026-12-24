@@ -1,6 +1,7 @@
 ---
 title: MCP Server
 description: Jaeger's trace analysis tools served over the Model Context Protocol for any MCP client.
+aliases: [../mcp-server]
 hasparent: true
 weight: 2
 ---
