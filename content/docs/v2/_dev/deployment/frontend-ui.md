@@ -9,7 +9,7 @@ weight: 7
 
 ## Using the UI
 
-For an introduction to the UI controls, see [Search Traces](../../ui/search-traces/) and [Search Within a Trace](../../ui/trace-detail-search/).
+For help with the trace-detail search syntax, see [Search Within a Trace](../../ui/trace-detail-search/).
 
 ## Configuration
 

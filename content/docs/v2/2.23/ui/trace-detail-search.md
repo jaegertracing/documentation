@@ -6,17 +6,17 @@ weight: 2
 
 Use the search field in the trace header to find and highlight matching spans
 in the trace timeline. Searching does not filter the timeline. Use the
-**Focus on matches** control to collapse the trace to paths leading to
-matching spans.
+locate button next to the search field to collapse the trace to paths leading
+to matching spans.
 Text matching is case-insensitive and uses substrings. Span IDs require exact
 matches.
 
 The search checks the following fields:
 
 - Service name
-- Span name
-- Span attributes and values
-- Resource attributes
+- Span name (displayed as operation name when legacy Jaeger terminology is enabled)
+- Span attributes and values (displayed as tags when legacy Jaeger terminology is enabled)
+- Resource attributes (displayed as process tags when legacy Jaeger terminology is enabled)
 - Event attributes (displayed as log fields when legacy Jaeger terminology is enabled)
 - Exact span ID
 
