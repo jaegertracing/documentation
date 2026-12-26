@@ -7,6 +7,10 @@ hasparent: true
 weight: 7
 ---
 
+## Using the UI
+
+For help with the trace-detail search syntax, see [Search Within a Trace](../../ui/trace-detail-search/).
+
 ## Configuration
 
 Several aspects of the UI can be configured:
