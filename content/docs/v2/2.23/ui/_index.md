@@ -1,7 +1,7 @@
 ---
 title: User Interface
 description: Search for spans and inspect trace details in the Jaeger UI.
-weight: 8
+weight: 10
 children:
   - title: Search Within a Trace
     url: trace-detail-search

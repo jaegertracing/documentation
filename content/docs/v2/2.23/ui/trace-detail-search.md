@@ -34,9 +34,9 @@ Use double quotes to preserve spaces in a phrase. For example,
 
 ### Key/value matches
 
-Use `key=value` to match an attribute key, value, or combined key and value.
-For example, `http.status_code=200` matches an attribute named
-`http.status_code` with a value of `200`.
+Use `key=value` to search an attribute's `key=value` text. The term matches as
+a substring, not as an exact equality test. For example,
+`http.status_code=5` matches values such as `500` and `503`.
 
 ### Exclusions
 

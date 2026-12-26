@@ -14,9 +14,9 @@ matches.
 The search checks the following fields:
 
 - Service name
-- Span name
-- Span attributes and values
-- Resource attributes
+- Span name (displayed as operation name when legacy Jaeger terminology is enabled)
+- Span attributes and values (displayed as tags when legacy Jaeger terminology is enabled)
+- Resource attributes (displayed as process tags when legacy Jaeger terminology is enabled)
 - Event attributes (displayed as log fields when legacy Jaeger terminology is enabled)
 - Exact span ID
 - OTLP-derived searchable attributes, when present: `span.kind`, `error`,
@@ -37,9 +37,9 @@ Use double quotes to preserve spaces in a phrase. For example,
 
 ### Key/value matches
 
-Use `key=value` to match an attribute key, value, or combined key and value.
-For example, `http.status_code=200` matches an attribute named
-`http.status_code` with a value of `200`.
+Use `key=value` to search an attribute's `key=value` text. The term matches as
+a substring, not as an exact equality test. For example,
+`http.status_code=5` matches values such as `500` and `503`.
 
 ### Exclusions
 
