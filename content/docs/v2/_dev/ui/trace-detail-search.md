@@ -5,9 +5,12 @@ weight: 2
 ---
 
 Use the search field in the trace header to find and highlight matching spans
-in the trace timeline. Searching does not filter the timeline. Use the
-**Focus on matches** control to collapse the trace to paths leading to
-matching spans.
+in the trace timeline. Entering search text does not itself hide non-matching
+spans.
+
+Use the **Focus on matches** control to collapse the trace to paths leading
+to matching spans. Where span filtering is available, use **Turn this text
+into a filter** to keep or hide matching spans.
 Text matching is case-insensitive and uses substrings. Span IDs require exact
 matches.
 
@@ -40,6 +43,11 @@ Use double quotes to preserve spaces in a phrase. For example,
 Use `key=value` to search an attribute's `key=value` text. The term matches as
 a substring, not as an exact equality test. For example,
 `http.status_code=5` matches values such as `500` and `503`.
+
+The filter also checks attribute keys and values separately, in addition to
+their combined `key=value` text. So this query can match another attribute's
+value: `http.status_code=5` matches a span whose `message` value contains
+`http.status_code=500`, even if the span has no `http.status_code` attribute.
 
 ### Exclusions
 

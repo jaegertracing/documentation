@@ -38,6 +38,11 @@ Use `key=value` to search an attribute's `key=value` text. The term matches as
 a substring, not as an exact equality test. For example,
 `http.status_code=5` matches values such as `500` and `503`.
 
+The filter also checks attribute keys and values separately, in addition to
+their combined `key=value` text. So this query can match another attribute's
+value: `http.status_code=5` matches a span whose `message` value contains
+`http.status_code=500`, even if the span has no `http.status_code` attribute.
+
 ### Exclusions
 
 Prefix a term with `-` to exclude attributes whose keys contain that text. For
