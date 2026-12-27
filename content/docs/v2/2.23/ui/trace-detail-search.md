@@ -1,6 +1,7 @@
 ---
 title: Search Within a Trace
 description: Search for and highlight spans in the trace detail timeline.
+aliases: [../trace-detail-search]
 weight: 2
 ---
 
