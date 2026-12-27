@@ -39,4 +39,4 @@ In addition to the performance aspects, having spans written to Kafka is useful 
 
 ## Limit the size of the traces that the query service returns
 
-A trace with a very large number of spans can make the query service run out of memory when someone opens it. Set `max_spans_per_trace` in the `jaeger_query` extension to cap the number of spans returned for each trace. See [Maximum Trace Size](../../deployment/configuration/#maximum-trace-size) for how the limit works.
+A trace with a very large number of spans can make the query service run out of memory when someone opens it. By default, the query service returns at most 100000 spans for each trace. Set `max_spans_per_trace` in the `jaeger_query` extension to change this limit. See [Maximum Trace Size](../../deployment/configuration/#maximum-trace-size) for how the limit works.
