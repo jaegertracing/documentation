@@ -127,12 +127,18 @@ A trace with a very large number of spans can make the query service run out of 
 ```yaml
 extensions:
   jaeger_query:
-    max_trace_size: 10000
+    max_spans_per_trace: 10000
 ```
 
-The default value, `0`, means no limit. When a trace has more spans than the limit, the query service returns only the first `max_trace_size` spans, in the order in which the storage backend returned them, and adds a warning to the first of these spans, for example `trace has more than 10000 spans, showing first 10000 spans only`. The UI shows this warning in the span details.
+The default is 100000 spans, and the value must be greater than `0`. When a trace has more spans than the limit, the query service returns only the first `max_spans_per_trace` spans, in the order in which the storage backend returned them, and adds a warning to the first of these spans, for example `trace has more than 10000 spans, showing first 10000 spans only`. The UI shows this warning in the span details.
 
-The limit applies to every trace that the query service assembles: traces retrieved by ID, including those found in the archive storage, and traces returned by a search, whether the request comes from the UI, the query APIs or the MCP server. It does not apply when an API request asks for raw traces (the `raw` parameter of the HTTP API that the UI uses, or `rawTraces` in API v3): the query service then returns the spans without merging, adjusting or limiting them. The storage backend still reads the whole trace; the limit only caps what the query service keeps and returns.
+The limit applies to requests that return full traces: traces retrieved by ID, including those found in the archive storage, and API searches that return full traces. Search in the UI and in the MCP server uses trace summaries instead, which the limit does not apply to. If the storage backend cannot compute summaries itself, the query service can still load full traces to build them.
+
+The limit also does not apply when a request asks for raw traces (`rawTraces` in API v3, which the raw JSON link in the UI uses, or `raw` in the legacy HTTP API): the query service then returns the spans without merging, adjusting or limiting them.
+
+When a single trace is retrieved by ID, the query service stops reading it from the storage backend once the limit is passed. In other requests the storage backend still reads whole traces, and the limit only caps what the query service keeps and returns.
+
+This property replaces `max_trace_size`. Jaeger does not start with the old name unless the feature gate `jaeger.query.rejectLegacyMaxTraceSize` is disabled.
 
 #### UI Base Path
 
