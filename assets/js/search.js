@@ -66,6 +66,83 @@
     });
   }
 
+  function dismissPagefindPopup(searchInput) {
+    searchInput.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }),
+    );
+  }
+
+  /** Wires the small-screen magnifier button to the navbar search collapse. */
+  function initNavbarSearchToggle() {
+    const navbar = document.querySelector('.td-navbar');
+    const toggle = navbar?.querySelector('.td-navbar__search-toggle');
+    const searchWrap = document.getElementById('td-navbar-search');
+    const searchBox = searchWrap?.querySelector('pagefind-searchbox');
+    if (!navbar || !toggle || !searchWrap || !searchBox) return;
+    const searchInput = searchBox.querySelector('input');
+    if (!searchInput) return;
+
+    toggle.closest('li')?.removeAttribute('hidden');
+    searchWrap.addEventListener('shown.bs.collapse', () => searchBox.focus());
+    const popupDismissalEscapes = new WeakSet();
+
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (
+          event.key !== 'Escape' ||
+          (!searchWrap.contains(event.target) && !toggle.contains(event.target))
+        ) {
+          return;
+        }
+        const popup = searchWrap.querySelector('.pf-searchbox-dropdown');
+        if (popup !== null && getComputedStyle(popup).display !== 'none') {
+          popupDismissalEscapes.add(event);
+        }
+      },
+      true,
+    );
+
+    document.addEventListener('click', (event) => {
+      if (
+        !searchWrap.classList.contains('show') ||
+        toggle.getClientRects().length === 0
+      ) {
+        return;
+      }
+      if (searchWrap.contains(event.target) || toggle.contains(event.target)) {
+        return;
+      }
+      toggle.click();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (
+        event.key !== 'Escape' ||
+        !searchWrap.classList.contains('show') ||
+        toggle.getClientRects().length === 0
+      ) {
+        return;
+      }
+      if (popupDismissalEscapes.has(event)) {
+        if (!event.defaultPrevented && event.target !== searchInput) {
+          event.preventDefault();
+          searchInput.focus();
+          dismissPagefindPopup(searchInput);
+        }
+        return;
+      }
+      if (
+        event.defaultPrevented ||
+        (!searchWrap.contains(event.target) && !toggle.contains(event.target))
+      ) {
+        return;
+      }
+      toggle.click();
+      toggle.focus();
+    });
+  }
+
   function init() {
     const manager = window.PagefindComponents.getInstanceManager();
     const popupSearch = manager.getInstance('default');
@@ -89,6 +166,7 @@
       .forEach((form) =>
         form.addEventListener('submit', (event) => event.preventDefault()),
       );
+    initNavbarSearchToggle();
     if (!versionSelect) return;
 
     const pageSearch = manager.getInstance('page');

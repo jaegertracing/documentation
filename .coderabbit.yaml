@@ -1,0 +1,5 @@
+# The pull request description becomes the squash commit message. A summary
+# that CodeRabbit generates can misdescribe the change, so the summary is turned
+# off.
+reviews:
+  high_level_summary: false

@@ -48,8 +48,8 @@
     )
 -}}
 
-{{ if and (hasPrefix $path "docs/") (ne $path "docs/_index.md") }}
-<div class="mb-1" data-pagefind-ignore>
+{{ if hasPrefix .Path "/docs/" }}
+<div class="mb-1 ms-auto" data-pagefind-ignore>
   <div class="btn-group border border-dark-subtle">
 
     <span class="btn btn-sm btn-{{ $btnKind }} pe-none" {{/**/ -}}
@@ -81,5 +81,4 @@
     {{ end -}}
     </div>
 </div>
-<hr>
 {{ end }}

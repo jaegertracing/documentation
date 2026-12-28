@@ -26,7 +26,7 @@ make develop
 
 Alternatively, you can run `npm run serve`.
 
-These commands will start up a local server on [localhost:1313](http://localhost:1313). When you make changes to either the content of the website (in [`content`](content)) *or* to the Sass and JavaScript assets of the page (in [`themes/jaeger-docs/assets`](themes/jaeger-docs/assets)), the browser will automatically update to reflect those changes (usually in under one second).
+These commands will start up a local server on [localhost:1313](http://localhost:1313). When you make changes to either the content of the website (in [`content`](content)) *or* to the Sass and JavaScript assets of the page (in [`assets`](assets)), the browser will automatically update to reflect those changes (usually in under one second).
 
 ## Building the site
 
@@ -136,7 +136,8 @@ When making new documentation changes, they should be made in the `_dev` directo
 When adding new documentation pages:
 
 1. Create the content file in the appropriate directory under `content/`
-2. Add a corresponding redirect entry to `themes/jaeger-docs/layouts/index.redirects`
+2. If the page replaces or moves an existing one, add the old path to the page's
+   `aliases` front matter, so that old links keep working
 3. Test locally to ensure the page renders correctly
 
 ### Updating Diagrams

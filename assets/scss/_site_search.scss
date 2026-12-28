@@ -70,6 +70,17 @@ pagefind-results {
     right: auto;
     left: 0;
   }
+
+  // Below md the revealed navbar input spans the full row, so align the popup
+  // flush with the input.
+  @include media-breakpoint-down(md) {
+    .td-navbar & {
+      right: 0;
+      left: 0;
+      width: 100%;
+      max-width: none;
+    }
+  }
 }
 
 #{$pagefind-override-prefix} .pf-searchbox.open .pf-searchbox-input {
@@ -125,6 +136,14 @@ pagefind-results {
   --pf-border: transparent;
   --pf-searchbox-max-width: 20rem;
   --pf-searchbox-dropdown-max-height: 70vh;
+
+  @include media-breakpoint-down(lg) {
+    --pf-searchbox-max-width: none;
+  }
+
+  @include media-breakpoint-down(md) {
+    --pf-searchbox-dropdown-max-height: 60dvh;
+  }
 }
 
 .td-search-page__controls {

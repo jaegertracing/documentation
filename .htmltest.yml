@@ -26,7 +26,8 @@ IgnoreURLs:
   # devops.com answers every automated request with 403.
   - ^https://devops.com/
   - ^https://calendar.google.com/
-  - ^https://eng.uber.com/(distributed-tracing/)?
+  # uber.com answers automated requests with 406, browser User-Agent included.
+  - ^https://www.uber.com/blog/distributed-tracing/$
   - ^https://war.ukraine.ua/support-ukraine/
   - ^https://www.oracle.com/cloud
   - ^https://stackoverflow.com/questions/tagged/jaeger

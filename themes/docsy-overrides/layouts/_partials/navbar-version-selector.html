@@ -66,8 +66,8 @@
   {{ $href := partial "docs/lookup-page" (slice $dot $_href) -}}
   {{ $title := "" -}}
   {{ with and $href (site.GetPage $href) -}}
-    {{/* .LinkTitle falls back to .Title; only a linkTitle set in front matter
-       (the version sections' "2.22 (latest)") should replace the version. */ -}}
+    {{/* .LinkTitle falls back to .Title; only a distinct navigation label
+       from front matter or cascade should replace the version. */ -}}
     {{ if ne .LinkTitle .Title }}{{ $title = .LinkTitle }}{{ end -}}
   {{ end -}}
   <li> {{- /**/ -}}

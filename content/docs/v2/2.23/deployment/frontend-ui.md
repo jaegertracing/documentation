@@ -34,7 +34,7 @@ The UI configuration file can be formatted as either **JSON** (`.json`) or **Jav
 
 ### JSON Format
 
-When using JSON, the file directly contains the configuration object (see [complete schema here](https://github.com/jaegertracing/jaeger-ui/blob/main/packages/jaeger-ui/src/types/config.ts)):
+When using JSON, the file directly contains the configuration object (see [complete schema here](https://github.com/jaegertracing/jaeger-ui/blob/v2.23.0/packages/jaeger-ui/src/types/config.ts)):
 
 ```json
 {
@@ -198,7 +198,7 @@ The "Ask Jaeger" chat panel has no UI configuration. It is enabled when the Jaeg
 
 `tracking.trackErrors` enables (`true`) or disables (`false`) error tracking. Errors can only be tracked if a valid analytics tracker is configured. Default: `true`.
 
-For additional details on app analytics see the [tracking README](https://github.com/jaegertracing/jaeger-ui/blob/main/packages/jaeger-ui/src/utils/tracking/README.md) in the UI repo.
+For additional details on app analytics see the [tracking README](https://github.com/jaegertracing/jaeger-ui/blob/v2.23.0/packages/jaeger-ui/src/utils/tracking/README.md) in the UI repo.
 
 ### Custom Menu Items
 

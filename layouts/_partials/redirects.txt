@@ -6,6 +6,13 @@
 /docs/latest     /docs/{{ $latest }}  302!
 /docs/latest/*   /docs/{{ $latest }}/:splat  302
 
+{{/* The unreleased docs lived in next-release-v2 before _dev (2.dev), and the
+   "Jaeger v2 released" post still links there. These rules aren't an alias in
+   _dev, because release.sh copies _dev into each new version, and each copy
+   would add another rule for the same path. */ -}}
+/docs/next-release-v2     /docs/2.dev/
+/docs/next-release-v2/*   /docs/2.dev/:splat
+
 {{ range (slice "get-in-touch" "roadmap" "news" "report-security-issue") }}
 /docs/{{ . }}     /{{ . }}
 {{ end -}}

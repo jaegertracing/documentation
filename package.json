@@ -40,7 +40,7 @@
     "precheck:links": "npm run build",
     "postinstall": "npm rebuild docsy --loglevel verbose  --foreground-scripts",
     "seq": "bash -c 'for cmd in \"$@\"; do npm run $cmd || exit 1; done' - ",
-    "serve:search": "npm run build && npx --no-install pagefind --serve",
+    "serve:search": "npm run _build && npm run _pagefind -- --serve",
     "serve": "npm run _serve --",
     "_build-for-browser-tests": "HUGO_SERVICES_GOOGLEANALYTICS_ID=G-PLACEHOLDER WKSP=hugo.dev.yaml npm run _hugo -- -DF",
     "test:browser": "npm run _build-for-browser-tests && npx playwright test",
@@ -50,7 +50,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/pontano-sans": "5.3.0",
-    "@playwright/test": "1.65.0",
+    "@playwright/test": "1.66.0",
     "autoprefixer": "^10.4.23",
     "cspell": "^10.0.0",
     "docsy": "github:google/docsy#a600e534909f5fc09b1a48cef649d1e554af4bd2",

@@ -1,0 +1,7 @@
+{{ partial "docsy/version-banner.html" . }}
+{{/* Keep version controls available when Docsy skips the breadcrumb partial. */}}
+{{ if and (eq .Section "docs") (.Param "ui.breadcrumb_disable") }}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {{ partial "docs/in-page-vers-nav.html" . }}
+</div>
+{{ end }}

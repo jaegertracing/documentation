@@ -1,0 +1,8 @@
+{{ if eq .Section "docs" }}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+  {{ partial "docsy/breadcrumb.html" . }}
+  {{ partial "docs/in-page-vers-nav.html" . }}
+</div>
+{{ else }}
+  {{ partial "docsy/breadcrumb.html" . }}
+{{ end }}
