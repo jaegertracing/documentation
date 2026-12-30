@@ -42,6 +42,8 @@ otelcol_receiver_accepted_spans{
 } 44
 ```
 
+See the [metrics reference](../metrics/) for the full list.
+
 ## Logging
 
 Logs by default go to `stderr` in plain text format. For production deployment log verbosity of `info` or `warning` is recommended.
