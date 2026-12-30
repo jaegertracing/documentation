@@ -10,6 +10,7 @@
 #   scripts/gen-metrics-data.py <docs-version> <snapshot.txt>...
 #
 # The docs version is the one in the page URL, e.g. 2.23, or 2.dev for _dev.
+# scripts/release.sh runs this for every release. Do not commit data for 2.dev.
 
 import json
 import re

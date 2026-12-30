@@ -36,6 +36,9 @@ jobs:
         git config user.email "jaegertracingbot+jaeger-tracing@googlegroups.com"
         export DRY_RUN=${{ inputs.dry_run }}
         ./scripts/release.sh ${{ inputs.version_v2 }}
+      env:
+        # Used to download the metrics snapshots from the CI of jaegertracing/jaeger
+        GH_TOKEN: ${{ secrets.JAEGERTRACINGBOT_PAT }}
 
     - name: GH CLI create PR
       run: |
