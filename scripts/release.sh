@@ -84,9 +84,9 @@ generate_metrics_data() {
   snapshots="$(mktemp -d)"
   commit="$(gh api "repos/${repo}/commits/${versionTag}" --jq .sha)" || return 1
   run_id="$(gh run list --repo "${repo}" --workflow ci-orchestrator.yml --event push \
-    --commit "${commit}" --limit 1 --json databaseId --jq '.[].databaseId')" || return 1
+    --commit "${commit}" --status success --limit 1 --json databaseId --jq '.[].databaseId')" || return 1
   if [[ -z "${run_id}" ]]; then
-    echo "No CI run found for ${versionTag} (${commit})"
+    echo "No successful CI run found for ${versionTag} (${commit})"
     return 1
   fi
   gh run download "${run_id}" --repo "${repo}" --pattern 'metrics_snapshot_*' --dir "${snapshots}" || return 1
