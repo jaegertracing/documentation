@@ -13,5 +13,6 @@
   // but I'm leaving this here as an example of how to adjust the color.
   .btn-outline-primary {
     --bs-btn-color: #{$primary-dark};
+    --bs-btn-border-color: #{$primary-dark};
   }
 }
