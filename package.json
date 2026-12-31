@@ -44,6 +44,10 @@
     "serve": "npm run _serve --",
     "_build-for-browser-tests": "HUGO_SERVICES_GOOGLEANALYTICS_ID=G-PLACEHOLDER WKSP=hugo.dev.yaml npm run _hugo -- -DF",
     "test:browser": "npm run _build-for-browser-tests && npx playwright test",
+    "_build-for-visual-tests": "NETLIFY=true npm run _hugo -- -DF",
+    "_test:visual": "npx playwright test --config playwright.visual.config.ts",
+    "test:visual:record": "npm run _build-for-visual-tests && node tests/visual/choose-pages.mjs tmp/visual-baseline && npm run _test:visual -- --update-snapshots",
+    "test:visual:compare": "npm run _build-for-visual-tests && npm run _test:visual --",
     "test:only": "npm run check:format && npm run check:links:all",
     "test": "echo 'RUNNING fix AND test ...'; npm run fix && npm run test:only",
     "update:packages": "npx npm-check-updates -u"
