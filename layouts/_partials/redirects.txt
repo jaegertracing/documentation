@@ -17,6 +17,17 @@
 /docs/{{ . }}     /{{ . }}
 {{ end -}}
 
+{{/* The migration page replaced the docs of the Jaeger client libraries. Their
+   /docs/latest/ URLs are in index.redirects, because those rules must come
+   before /docs/latest/*. */ -}}
+{{ range (slice "client-libraries" "client-libraries/client-features" "client-features") }}
+/docs/{{ . }}     /sdk-migration/
+{{ end -}}
+
+{{/* In 1.18 to 1.21 this page covered experimental components based on the
+   OpenTelemetry Collector, which Jaeger v2 is built on. */ -}}
+/docs/opentelemetry     /docs/{{ $latest }}/  302
+
 {{/* These two pages exist only in the 1.x docs, which are no longer listed in
    hugo.yaml, so the shortcuts name the last 1.x version directly. */ -}}
 {{ range (slice "cli" "operator") }}

@@ -7,7 +7,12 @@ before other rules:
 
 */ -}}
 
-{{/* No order-dependent rules at the moment */ -}}
+{{/* The migration page replaced the docs of the Jaeger client libraries. After
+   /docs/latest/*, these rules would never apply. The same pages without
+   /latest/ are in redirects.txt. */ -}}
+{{ range (slice "client-libraries" "client-libraries/client-features" "client-features") -}}
+{{ printf "%-35s %s" (print "/docs/latest/" .) "/sdk-migration/" }}
+{{ end -}}
 
 {{/*
 
