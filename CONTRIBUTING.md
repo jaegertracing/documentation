@@ -65,6 +65,48 @@ is built from `public/` after each build by the `postbuild*` npm hooks (see
   in `csp.spec.ts`, which fails when a page loads a resource that the policy in
   `netlify.toml` blocks. The first run needs `npx playwright install chromium`.
 
+## Checking that an upgrade does not change how pages look
+
+An upgrade of Hugo or of the Docsy theme can change the look of pages that
+nobody edited. To find such changes, compare images of the site's pages before
+and after the upgrade. This check is separate from
+[`scripts/screenshots/`](scripts/screenshots/README.md), which takes the
+pictures of the Jaeger UI that the docs show.
+
+1. Check out the commit that the branch with the upgrade starts from. A newer
+   `main` also contains changes to the content, which the check would report.
+   Run `npm install` and `npm run test:visual:record`. The first run needs
+   `npx playwright install chromium`.
+2. In the same checkout, switch to the branch. Run `npm install` and
+   `npm run test:visual:compare`. A page that looks different fails its test,
+   and `tmp/visual-report/index.html` shows the two images side by side.
+
+The baseline is in `tmp/`, which belongs to one checkout, so another worktree
+does not see it. CI does not run this check.
+
+The check does not see every change:
+
+- It compares a small set of pages that together contain every HTML tag and CSS
+  class in the built site. A change that affects only another page is not seen.
+- Images from other sites are replaced with a placeholder. A change to the
+  content or the size of such an image is not seen, but a change to its style
+  is.
+- Playwright ignores pixels that it takes for smoothed edges of text and shapes,
+  so a very small shift of text can pass.
+
+A change to an element that all pages share, such as an icon in the footer,
+fails every test and hides the pages that also changed in another way. To find
+those pages, run the comparison again and allow some pixels of each image to
+differ:
+
+```bash
+MAX_DIFF_PIXELS=1000 npm run test:visual:compare
+```
+
+Choose a limit just above the largest number of different pixels that the
+failure messages give for the known change. The size of each page must still
+match exactly.
+
 ## Code Quality Checks
 
 Before committing changes, run:
