@@ -17,6 +17,11 @@
     {
       "groupName": "playwright",
       "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"]
+    },
+    {
+      "description": "sass-embedded 2.x cannot compile the Bootstrap version that Docsy uses",
+      "matchPackageNames": ["sass-embedded"],
+      "allowedVersions": "<2"
     }
   ]
 }

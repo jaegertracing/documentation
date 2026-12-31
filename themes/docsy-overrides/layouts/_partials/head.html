@@ -1,4 +1,15 @@
-{{/* cSpell:ignore docsearch opengraph outputformat */ -}}
+{{/* Copied from Docsy 0.18.1 (layouts/_partials/head.html). Changes, to re-apply
+   when re-syncing this file on a Docsy bump:
+   1. The theme script is static/js/theme-init.js instead of an inline script,
+      which the Content-Security-Policy blocks.
+   2. A page with `robots: false` is excluded from search engines. Docsy's
+      exclusion of the "xx" language is left out.
+   3. A page with `metaRefreshToLatest` redirects to the latest docs version in
+      builds other than production.
+   4. The light/dark condition reads ui.showLightDarkModeMenu directly.
+   5. Left out: the inline canvas colors, the llms.txt link, and the Lunr script
+      of Docsy's offline search. */ -}}
+{{/* cSpell:ignore opengraph outputformat */ -}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
@@ -41,34 +52,15 @@
 {{ partial "schema.html" . -}}
 {{ partial "twitter_cards.html" . -}}
 {{ partialCached "head-css.html" . "head-css-cache-key" -}}
-<script
-  src="https://code.jquery.com/jquery-3.7.1.min.js"
-  integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
-  crossorigin="anonymous"></script>
 {{ if .Site.Params.prism_syntax_highlighting -}}
 <link rel="stylesheet" href="{{ "css/prism.css" | relURL }}"/>
 {{ end -}}
 
-{{ template "algolia/head" . -}}
+{{ partial "algolia/head.html" . -}}
 
 {{ partial "hooks/head-end.html" . -}}
 
-{{/* To comply with GDPR, cookie consent scripts places in head-end must execute before Google Analytics is enabled */ -}}
+{{/* To comply with GDPR, cookie consent scripts placed in head-end must execute before Google Analytics is enabled */ -}}
 {{ if hugo.IsProduction -}}
   {{ partial "google_analytics.html" . -}}
-{{ end -}}
-
-{{ define "algolia/head" -}}
-
-{{ if and .Site.Params.search (isset .Site.Params.search "algolia") -}}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3.8.2"
-  integrity="sha512-l7pkV1dOURFyHCeH8I4fK9lCkQKuqhlsTCqRl3zktifDlB8oTUJ+mJPgYkK9kHpUut8j1iPquTv32t6hvTPv3g=="
-  crossorigin="anonymous" />
-{{ end -}}
-
-{{ if ne .Site.Params.algolia_docsearch nil -}}
-{{ warnf `Config 'params.algolia_docsearch' is deprecated: use 'params.search.algolia'
-      For details, see https://www.docsy.dev/docs/adding-content/search/#algolia-docsearch.` -}}
-{{ end -}}
-
 {{ end -}}

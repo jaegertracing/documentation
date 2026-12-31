@@ -52,14 +52,15 @@
     "update:packages": "npx npm-check-updates -u"
   },
   "devDependencies": {
-    "@docsy/theme": "0.16.0",
+    "@docsy/theme": "0.18.1",
     "@fontsource-variable/pontano-sans": "6.0.1",
     "@playwright/test": "1.66.0",
     "autoprefixer": "^10.4.23",
     "cspell": "^10.0.0",
     "pagefind": "1.6.0",
     "postcss-cli": "^12.0.0",
-    "prettier": "^3.8.0"
+    "prettier": "^3.8.0",
+    "sass-embedded": "1.106.1"
   },
   "peerDependencies": {
     "hugo-extended": "0.169.0"

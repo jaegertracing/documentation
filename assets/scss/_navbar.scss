@@ -50,15 +50,13 @@ $navbar-margin-top: -($navbar-brand-size - $navbar-brand-base) / 2;
     );
   }
 
-  // Font Awesome's own .fa-fw assumes a ~1.25em glyph width, but some free
-  // icons (e.g. fa-handshake, fa-comments) use a wider viewBox and overflow
-  // it, eating into the following text's spacing. Use a wider box and clip
-  // it so every icon lines up regardless of its native aspect ratio.
+  // Icons differ in width, so a common box lines up the labels of the menu
+  // entries. Without `vertical-align` the icons sit lower than their labels.
   .nav-icon {
     display: inline-block;
-    overflow: hidden;
     width: 1.75em;
     text-align: center;
+    vertical-align: 0.125em;
   }
 
   &__search-toggle {

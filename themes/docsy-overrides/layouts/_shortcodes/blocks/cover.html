@@ -1,3 +1,7 @@
+{{/* Copied from Docsy 0.18.1 (layouts/_shortcodes/blocks/cover.html). Changes,
+   to re-apply when re-syncing this file on a Docsy bump:
+   1. The background is a <picture> element instead of an inline <style>.
+   2. The logo is hidden from screen readers, because the title follows it. */ -}}
 {{ $blockID := printf "td-cover-block-%d" .Ordinal -}}
 {{ $promo_image := (.Page.Resources.ByType "image").GetMatch "**background*" -}}
 {{ $logo_image := (.Page.Resources.ByType "image").GetMatch "**logo*" -}}

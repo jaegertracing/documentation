@@ -242,6 +242,17 @@ for (const { name, width, height } of smallScreens) {
   });
 }
 
+test('navbar menu on phone gets the scroll indicator without a window resize', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator(NAVBAR_TOGGLE)).toBeVisible();
+  await expect(page.locator('#main_navbar')).toHaveClass(
+    /(^|\s)td-navbar-nav-scroll--indicator(\s|$)/,
+  );
+});
+
 test('navbar search toggle dismisses on button click, Escape, and outside click', async ({
   page,
 }) => {
