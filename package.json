@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@docsy/hugo-gh-installer": "0.2.0",
-    "@docsy/theme": "0.18.1",
+    "@docsy/theme": "0.19.0",
     "@fontsource-variable/pontano-sans": "6.0.1",
     "@playwright/test": "1.66.0",
     "autoprefixer": "^10.4.23",
