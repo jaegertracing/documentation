@@ -36,6 +36,7 @@
     "postbuild:preview": "npm run _pagefind",
     "postbuild:production": "npm run _pagefind",
     "postbuild": "npm run _pagefind",
+    "postinstall": "hugo-gh-installer $npm_package_config_hugo",
     "precheck:links:all": "npm run build",
     "precheck:links": "npm run build",
     "seq": "bash -c 'for cmd in \"$@\"; do npm run $cmd || exit 1; done' - ",
@@ -51,7 +52,11 @@
     "test": "echo 'RUNNING fix AND test ...'; npm run fix && npm run test:only",
     "update:packages": "npx npm-check-updates -u"
   },
+  "config": {
+    "hugo": "0.172.2"
+  },
   "devDependencies": {
+    "@docsy/hugo-gh-installer": "0.2.0",
     "@docsy/theme": "0.18.1",
     "@fontsource-variable/pontano-sans": "6.0.1",
     "@playwright/test": "1.66.0",
@@ -62,12 +67,9 @@
     "prettier": "^3.8.0",
     "sass-embedded": "1.109.0"
   },
-  "peerDependencies": {
-    "hugo-extended": "0.172.2"
-  },
   "enginesComment": "Ensure that engines.node value stays consistent with the project's .nvmrc",
   "engines": {
-    "node": ">= 22"
+    "node": ">= 26"
   },
   "gitHubActionCacheKey": "2024-07-02 - change this key to force cache refresh",
   "private": true,
