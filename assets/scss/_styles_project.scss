@@ -25,6 +25,17 @@ html {
   }
 }
 
+// Font Awesome gives every icon the same fixed width by default, which adds
+// space around the icons in the navbar, the footer and the buttons. Only the
+// page links in the right sidebar need it, to line up their labels.
+:root {
+  --fa-width: auto;
+}
+
+.td-page-meta {
+  --fa-width: 1.25em;
+}
+
 html[data-theme-init] * {
   transition: none !important;
 }

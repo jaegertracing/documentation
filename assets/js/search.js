@@ -83,6 +83,10 @@
     if (!searchInput) return;
 
     toggle.closest('li')?.removeAttribute('hidden');
+    // Without this event, a phone shows the browser's default scrollbar under
+    // the menu instead of Docsy's thin one. The button makes the menu overflow
+    // after Docsy's check, which runs again only on resize.
+    window.dispatchEvent(new Event('resize'));
     searchWrap.addEventListener('shown.bs.collapse', () => searchBox.focus());
     const popupDismissalEscapes = new WeakSet();
 

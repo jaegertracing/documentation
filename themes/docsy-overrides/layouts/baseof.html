@@ -1,4 +1,8 @@
-{{/* Docsy-delta */ -}}
+{{/* Copied from Docsy 0.18.1 (layouts/baseof.html). Changes, to re-apply
+   when re-syncing this file on a Docsy bump:
+   1. The banner.html partial above <main>.
+   2. The hidden build timestamp on the home page.
+   3. Left out: the llms-directive.html partial. */ -}}
 <!doctype html>
 <html itemscope itemtype="http://schema.org/WebPage"
     {{- with .Site.Language.Direction }} dir="{{ . }}" {{- end -}}
@@ -20,7 +24,7 @@
       </main>
       {{ partial "footer.html" . }}
     </div>
-    {{ partialCached "scripts.html" . }}
+    {{ partial "scripts.html" . }}
     {{ if .IsHome -}}
       <div class="built-timestamp d-none">Built: {{ now.Format "2006-01-02 15:04 MST" }}</div>
     {{- end }}
