@@ -1,0 +1,23 @@
+name: Chore
+description: A small task like clean-up, refactoring, or part of a larger issue
+title: "[chore]: "
+labels: ["chore"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **Issues must follow the [contributing guidelines](https://github.com/jaegertracing/jaeger/blob/main/CONTRIBUTING_GUIDELINES.md).**
+        If an issue does not meet the guidelines, maintainers may close it without review.
+        If a user repeatedly violates the guidelines, we may ban that user from the `jaegertracing` organization.
+
+        Welcome to the Jaeger project! 👋🎉
+
+        Before you post:
+        - Please do not use this template for reporting bugs or for feature requests
+  - type: textarea
+    id: requirement
+    attributes:
+      label: Requirement
+      description: What needs to be done?
+    validations:
+      required: true

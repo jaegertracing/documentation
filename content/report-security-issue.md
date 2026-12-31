@@ -2,6 +2,7 @@
 title: Report a security issue
 type: docs
 weight: 80
+hide_feedback: true
 ---
 
 If you find something suspicious and want to report it, we'd really appreciate!
