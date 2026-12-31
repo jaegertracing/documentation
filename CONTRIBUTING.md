@@ -60,12 +60,8 @@ is built from `public/` after each build by the `postbuild*` npm hooks (see
   `assets/scss/_site_search.scss` maps the components' colors to the site
   theme.
 - `npm run test:browser` builds the site and runs the browser tests in
-  [`tests/`](tests/) against it with [Playwright](https://playwright.dev/):
-  the search tests in `search.spec.ts`, the check in `code-copy.spec.ts` that the
-  copy button of a code block copies the whole signing key, and the
-  Content-Security-Policy check in `csp.spec.ts`, which fails when a page loads a
-  resource that the policy in `netlify.toml` blocks. The first run needs
-  `npx playwright install chromium`.
+  [`tests/`](tests/) against it with [Playwright](https://playwright.dev/). The
+  first run needs `npx playwright install chromium`.
 
 ## Checking that an upgrade does not change how pages look
 
