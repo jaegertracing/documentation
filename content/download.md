@@ -67,8 +67,8 @@ The signatures can be verified using the public key below.
 
 ### Import the key
 
-```console
-$ gpg --import <<EOF
+```sh
+gpg --import <<EOF
 -----BEGIN PGP PUBLIC KEY BLOCK-----
 
 mDMEY2vAvBYJKwYBBAHaRw8BAQdALagKKnO7ZKHAmPrwEJinKjBHUwMMvtFJLe2h
@@ -84,7 +84,11 @@ ZVSFq/hy7CXjmjwVnfo0WEuNyzo/sGSmEQa8gWYH
 =B/tl
 -----END PGP PUBLIC KEY BLOCK-----
 EOF
+```
 
+The output looks like this:
+
+```text
 gpg: key B42D1DB0F079690F: public key "Jaeger Tracing Artifact Signing <jaeger-tracing@googlegroups.com>" imported
 gpg: Total number processed: 1
 gpg:               imported: 1
