@@ -62,6 +62,9 @@ update_links() {
     -name "_index.md" -not -path "*/_dev/*" -not -path "*/${versionMajorMinor}/*" \
     -type f -exec ${SED} -i \
       -e "s|^\(cascade:\s*{\s*robots:\s*\)true\(.*\)$|\1false\2|g" {} \;
+  # The new release is indexed by search engines (unlike _dev).
+  ${SED} -i -e "s|^\(cascade:\s*{\s*robots:\s*\)false\(.*\)$|\1true\2|g" \
+    "./content/docs/v${versionMajor}/${versionMajorMinor}/_index.md"
   # loop over a collection of string patterns
   for pattern in \
     "s|https://github.com/jaegertracing/jaeger/tree/main|https://github.com/jaegertracing/jaeger/tree/${versionTag}|g" \
