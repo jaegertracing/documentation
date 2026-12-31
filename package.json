@@ -60,7 +60,7 @@
     "pagefind": "1.6.0",
     "postcss-cli": "^12.0.0",
     "prettier": "^3.8.0",
-    "sass-embedded": "1.106.1"
+    "sass-embedded": "1.109.0"
   },
   "peerDependencies": {
     "hugo-extended": "0.172.2"
