@@ -10,16 +10,6 @@
     @extend .text-center;
   }
 
-  .td-navbar {
-    &:not(.navbar-bg-onscroll) {
-      backdrop-filter: blur(8px);
-    }
-    &.navbar-bg-onscroll {
-      // cSpell:ignore onscroll
-      background-color: $jaeger-blue-dark !important;
-    }
-  }
-
   .hero-cta {
     @extend .d-flex;
     @extend .justify-content-center;

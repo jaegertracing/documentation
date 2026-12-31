@@ -39,6 +39,9 @@ $primary-dark: lighten($primary, 22%);
 
 // BS overrides
 
+$enable-gradients: true;
+$enable-shadows: true;
+
 // Dark-mode support - improve contrast
 
 // TODO: see if we can increase $min-contrast-ratio from the 4.5 default without

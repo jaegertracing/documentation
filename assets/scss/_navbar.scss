@@ -3,9 +3,35 @@ $navbar-brand-base: 38px;
 $navbar-margin-top: -($navbar-brand-size - $navbar-brand-base) / 2;
 
 .td-navbar {
-  background-color: $jaeger-blue-dark;
+  --td-navbar-bg-color: #{$jaeger-blue-dark};
+  --td-navbar-border-bottom: none;
+
+  // Bootstrap puts a gradient on every navbar when $enable-gradients is set.
+  background-image: none;
+
+  // Docsy tints and blurs the home page cover behind the navbar. This site
+  // removes the tint, and the text shadow keeps the links readable.
+  &.td-navbar-transparent {
+    @include media-breakpoint-up(md) {
+      --td-navbar-bg-color: transparent;
+
+      .nav-link {
+        text-shadow: 1px 1px 2px $dark;
+      }
+    }
+  }
 
   .navbar-brand {
+    display: block;
+
+    &__logo {
+      display: inline;
+    }
+
+    &__name {
+      font-weight: $font-weight-bold;
+    }
+
     .navbar-logo__image {
       height: $navbar-brand-size;
       width: $navbar-brand-size;
@@ -16,6 +42,7 @@ $navbar-margin-top: -($navbar-brand-size - $navbar-brand-base) / 2;
 
   .nav-link {
     color: white;
+    font-weight: $font-weight-bold;
 
     @include set-elt-hover-and-focus(
       $element: '&',

@@ -38,7 +38,6 @@
     "postbuild": "npm run _pagefind",
     "precheck:links:all": "npm run build",
     "precheck:links": "npm run build",
-    "postinstall": "npm rebuild docsy --loglevel verbose  --foreground-scripts",
     "seq": "bash -c 'for cmd in \"$@\"; do npm run $cmd || exit 1; done' - ",
     "serve:search": "npm run _build && npm run _pagefind -- --serve",
     "serve": "npm run _serve --",
@@ -53,11 +52,11 @@
     "update:packages": "npx npm-check-updates -u"
   },
   "devDependencies": {
+    "@docsy/theme": "0.16.0",
     "@fontsource-variable/pontano-sans": "6.0.1",
     "@playwright/test": "1.66.0",
     "autoprefixer": "^10.4.23",
     "cspell": "^10.0.0",
-    "docsy": "github:google/docsy#a600e534909f5fc09b1a48cef649d1e554af4bd2",
     "pagefind": "1.6.0",
     "postcss-cli": "^12.0.0",
     "prettier": "^3.8.0"

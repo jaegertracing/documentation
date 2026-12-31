@@ -10,6 +10,7 @@
 @import 'page_no_left_sidebar';
 @import '404';
 @import 'td/code-dark';
+@import 'sidebar';
 @import 'site_search';
 
 html {
@@ -129,13 +130,6 @@ $feature-counts: (2, 3, 4, 6);
       @extend .col-lg-#{$col-size};
     }
   }
-}
-
-.td-version-menu {
-  position: unset !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 // Inline code renders the same in every position within the article body: in
