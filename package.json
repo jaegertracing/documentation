@@ -53,7 +53,7 @@
     "update:packages": "npx npm-check-updates -u"
   },
   "config": {
-    "hugo": "0.172.2"
+    "hugo": "0.174.0"
   },
   "devDependencies": {
     "@docsy/hugo-gh-installer": "0.2.0",
