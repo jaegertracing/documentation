@@ -2,11 +2,12 @@
 
   When called from a page at `/docs/2.11/some/path/`, then this creations a
   version menu. Each entry X.YY in the versions menu will link to
-  `/docs/X.YY/some/path/`.
+  `/docs/X.YY/some/path/`. Its label comes from the `/docs/X.YY/` version
+  root, such as `2.23 (latest)`, whatever page the entry links to.
 
   This partial is customized to read Jaeger's versions and versionsV2 params.
 
-  cSpell:ignore pagelinks
+  cSpell:ignore gotmpl pagelinks
   */ -}}
 
 <div class="td-version-menu dropdown">
@@ -65,9 +66,11 @@
   {{ $_href := printf "/docs/%s/%s" $version $path -}}
   {{ $href := partial "docs/lookup-page" (slice $dot $_href) -}}
   {{ $title := "" -}}
-  {{ with and $href (site.GetPage $href) -}}
-    {{/* .LinkTitle falls back to .Title; only a distinct navigation label
-       from front matter or cascade should replace the version. */ -}}
+  {{ with site.GetPage (printf "/docs/%s" $version) -}}
+    {{/* Label the entry from its version root, not from the linked page,
+       whose own linkTitle (such as "FAQ") is not a version. The root gets
+       a linkTitle such as "2.23 (latest)" from content/docs/_content.gotmpl.
+       .LinkTitle falls back to .Title, so use it only if they differ. */ -}}
     {{ if ne .LinkTitle .Title }}{{ $title = .LinkTitle }}{{ end -}}
   {{ end -}}
   <li> {{- /**/ -}}
