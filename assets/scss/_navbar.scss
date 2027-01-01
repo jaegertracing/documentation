@@ -89,6 +89,13 @@ $navbar-margin-top: -($navbar-brand-size - $navbar-brand-base) / 2;
       }
     }
   }
+  // Allow navbar dropdowns (e.g. Project, theme switcher) to escape
+  // .td-navbar-nav-scroll's overflow-x clipping on mobile viewports.
+  @include media-breakpoint-down(lg) {
+    .dropdown {
+      position: static;
+    }
+  }
 }
 
 // Outranks Docsy's #main_navbar li i rule.
