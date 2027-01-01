@@ -37,6 +37,26 @@ const tests = [
     input: '/docs/next-release-v2/getting-started/',
     expectedRedirect: '/docs/2.dev/getting-started/',
   },
+  // Docs of the retired client libraries
+  { input: '/docs/client-libraries', expectedRedirect: '/sdk-migration/' },
+  {
+    input: '/docs/client-libraries/client-features/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  { input: '/docs/client-features', expectedRedirect: '/sdk-migration/' },
+  // These rules must come before /docs/latest/*
+  {
+    input: '/docs/latest/client-libraries/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/latest/client-libraries/client-features/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/latest/client-features/',
+    expectedRedirect: '/sdk-migration/',
+  },
   // Last v1, no redirect
   { input: '/docs/1.76/', expectedRedirect: null },
   { input: '/docs/1.76/faq/', expectedRedirect: null },
