@@ -1,0 +1,10 @@
+name: Documentation Feedback
+description: Share feedback about a documentation page
+body:
+  - type: textarea
+    id: body
+    attributes:
+      label: Feedback
+      description: Tell us what worked or what could be improved.
+    validations:
+      required: false
