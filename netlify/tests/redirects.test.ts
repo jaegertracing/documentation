@@ -26,10 +26,34 @@ const tests = [
     input: '/docs/1.50/deployment/cli/',
     expectedRedirect: '/docs/1.76/deployment/cli/',
   },
+  { input: '/docs/1.6/sampling/', expectedRedirect: '/docs/1.76/sampling/' },
+  // Pages and aliases that 1.76 doesn't have: the client library pages go to the
+  // page that replaced them, the others to the 1.76 landing page
   {
     input: '/docs/1.18/client-libraries/',
-    expectedRedirect: '/docs/1.76/client-libraries/',
+    expectedRedirect: '/sdk-migration/',
   },
+  {
+    input: '/docs/1.63/client-libraries',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.42/client-libraries/client-features/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.42/client-features/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.76/client-libraries/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.18/deployment/opentelemetry/',
+    expectedRedirect: '/docs/1.76/',
+  },
+  { input: '/docs/1.18/opentelemetry/', expectedRedirect: '/docs/1.76/' },
   // Paths of the unreleased docs before _dev
   { input: '/docs/next-release', expectedRedirect: '/docs/1.76/' },
   { input: '/docs/next-release-v2', expectedRedirect: '/docs/2.dev/' },

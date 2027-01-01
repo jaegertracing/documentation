@@ -23,9 +23,38 @@ const tests = [
     input: '/docs/1.50/deployment/cli/',
     expectedRedirect: '/docs/1.76/deployment/cli/',
   },
+  { input: '/docs/1.6/sampling/', expectedRedirect: '/docs/1.76/sampling/' },
+  // Pages and aliases that 1.76 doesn't have: the client library pages go to the
+  // page that replaced them, the others to the 1.76 landing page
   {
     input: '/docs/1.18/client-libraries/',
-    expectedRedirect: '/docs/1.76/client-libraries/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.63/client-libraries',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.42/client-libraries/client-features/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.42/client-features/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.76/client-libraries/',
+    expectedRedirect: '/sdk-migration/',
+  },
+  {
+    input: '/docs/1.18/deployment/opentelemetry/',
+    expectedRedirect: '/docs/1.76/',
+  },
+  { input: '/docs/1.18/opentelemetry/', expectedRedirect: '/docs/1.76/' },
+  // A path that no version had keeps its name, so it ends on a 404
+  {
+    input: '/docs/1.42/no-such-page/',
+    expectedRedirect: '/docs/1.76/no-such-page/',
   },
   // Last v1, no redirect
   { input: '/docs/1.76/', expectedRedirect: null },
