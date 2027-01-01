@@ -23,8 +23,7 @@
 /docs/{{ . }}     /docs/1.76/{{ . }}  302
 {{ end -}}
 
-{{/* Get all sections and pages directly under v2/_dev */}}
-{{ $pages := slice -}}
+{{/* Shortcuts to all sections and pages of the latest version */}}
 {{ with site.GetPage (printf "/docs/%s" $latest) -}}
   {{ $docDir := path.Dir .File.Path -}}
   {{ range (union .RegularPagesRecursive .Sections) -}}
@@ -32,13 +31,8 @@
     {{ if .Params.sidebar_only }}{{ continue }}{{ end -}}
     {{ $dir := strings.TrimPrefix (add $docDir "/") (path.Dir .File.Path) -}}
     {{ $entry := strings.TrimSuffix ".md" (path.Base .File.Path) -}}
-    {{ $pages = $pages | append (cond (ne $entry "_index") $entry $dir) -}}
-  {{ end }}
-{{ end -}}
-{{ $pages = $pages | uniq | sort -}}
-
-{{ range $pages }}
-/docs/{{ . }}     /docs/{{ $latest }}/{{ . }}  302
+/docs/{{ cond (ne $entry "_index") $entry $dir }}     {{ .RelPermalink }}  302
+  {{ end -}}
 {{ end -}}
 
 {{/* Generic redirect rule generation */ -}}
