@@ -5,6 +5,8 @@ weight: 6
 children:
 - title: Monitoring
   url: monitoring
+- title: Metrics
+  url: metrics
 - title: Troubleshooting
   url: troubleshooting
 - title: Performance Tuning

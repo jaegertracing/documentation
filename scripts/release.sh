@@ -74,6 +74,26 @@ update_links() {
   done
 }
 
+# Generates the data of the metrics reference page from the /metrics snapshots
+# that Jaeger's CI uploaded for the released commit. Jaeger keeps them for 7 days.
+generate_metrics_data() {
+  local versionMajorMinor=$1
+  local versionTag="v$2"
+  local repo=jaegertracing/jaeger
+  local snapshots commit run_id
+  snapshots="$(mktemp -d)"
+  commit="$(gh api "repos/${repo}/commits/${versionTag}" --jq .sha)" || return 1
+  run_id="$(gh run list --repo "${repo}" --workflow ci-orchestrator.yml --event push \
+    --commit "${commit}" --status success --limit 1 --json databaseId --jq '.[].databaseId')" || return 1
+  if [[ -z "${run_id}" ]]; then
+    echo "No successful CI run found for ${versionTag} (${commit})"
+    return 1
+  fi
+  gh run download "${run_id}" --repo "${repo}" --pattern 'metrics_snapshot_*' --dir "${snapshots}" || return 1
+  find "${snapshots}" -name '*.txt' -print0 | sort -z |
+    xargs -0 ./scripts/gen-metrics-data.py "${versionMajorMinor}"
+}
+
 set -x
 safe_checkout_main
 
@@ -96,6 +116,11 @@ cp -r ./content/docs/v2/_dev/ ./content/docs/v2/${versionMajorMinor}
 
 update_links "${versionMajorMinor}" "${version}"
 
+# Missing metrics do not block the release: the page then says that there is no list.
+if ! generate_metrics_data "${versionMajorMinor}" "${version}"; then
+  echo "::warning::The metrics reference page of ${versionMajorMinor} has no data, see the errors above"
+fi
+
 ${SED} -i -e "s/latestV2 *:.*$/latestV2: \"${versionMajorMinor}\"/" "${config_file}"
 ${SED} -i -e "s/binariesLatestV2 *:.*$/binariesLatestV2: \"${version}\"/" "${config_file}"
 ${SED} -i -e "s/versionsV2 *: *\[/versionsV2: \[\"${versionMajorMinor}\"\,/" "${config_file}"
@@ -108,5 +133,8 @@ fi
 BRANCH="gen-release-${version_v2}"
 git checkout -b "$BRANCH" # branch is needed for GH CLI
 git add ${config_file} ./content/docs/
+if [[ -d "./data/metrics/${versionMajorMinor}" ]]; then
+  git add "./data/metrics/${versionMajorMinor}"
+fi
 git commit -s -m "Release ${version_v2}"
 git push origin HEAD:"$BRANCH" # branch has to be on remote before PR is opened
